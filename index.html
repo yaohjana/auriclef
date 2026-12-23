@@ -1117,13 +1117,81 @@
 
     @media (max-width: 600px) {
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .readout-grid { grid-template-columns: 1fr; }
-      .response-grid { grid-template-columns: 1fr; }
-      .response-btn { min-height: 58px; flex-direction: row; justify-content: center; }
-      .card { padding: 16px; }
-      .btn { width: 100%; }
-      .hero-actions .btn, .inline-actions .btn { width: auto; flex: 1 1 auto; }
-      .topbar-inner { padding: 8px 12px; }
+      .card { padding: 14px; border-radius: 14px; }
+      .stack { gap: 10px; }
+      main { padding: 10px 10px 78px; }
+      .topbar-inner { padding: 6px 10px; }
+      .brand-icon { width: 32px; height: 32px; border-radius: 9px; }
+      .brand-title { font-size: 1rem; }
+      .brand-sub { font-size: 0.68rem; }
+      .icon-btn { width: 36px; height: 36px; }
+
+      /* Home compact layout */
+      .hero { padding: 16px 14px; margin-bottom: 12px; border-radius: 16px; }
+      .hero-badge { font-size: 0.72rem; padding: 3px 9px; margin-bottom: 8px; }
+      .hero h1 { font-size: 1.55rem; margin-bottom: 2px; }
+      .hero-subtitle { font-size: 0.94rem; margin-bottom: 12px; }
+      .hero-desc { display: none; }
+      .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .hero-actions .btn { width: 100%; min-height: 44px; padding: 8px 10px; font-size: 0.86rem; border-radius: 11px; }
+      .alert { padding: 10px 12px; font-size: 0.82rem; border-radius: 12px; }
+      .alert-title { font-size: 0.88rem; margin-bottom: 4px; }
+      .non-clinical-banner { padding: 7px 10px; font-size: 0.78rem; }
+
+      /* Home 2-column compact feature tiles */
+      .home-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; margin-bottom: 12px !important; }
+      .feature-card { padding: 12px; gap: 8px; border-radius: 14px; }
+      .feature-icon { width: 34px; height: 34px; border-radius: 10px; font-size: 1rem; }
+      .feature-card h3 { font-size: 0.92rem; margin: 6px 0 3px !important; }
+      .feature-card p { font-size: 0.76rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .feature-meta { font-size: 0.72rem; }
+
+      /* Prep compact layout */
+      #prepModeGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .mode-option { padding: 10px 8px; border-radius: 12px; text-align: center; }
+      .mode-option > div:first-child { font-size: 0.82rem; }
+      .mode-option > div:last-child { font-size: 0.7rem; line-height: 1.25; }
+      .check-item { padding: 8px 10px; gap: 8px; font-size: 0.82rem; border-radius: 10px; }
+      .check-item input[type="checkbox"] { width: 18px; height: 18px; }
+      .chip-check { padding: 5px 10px; font-size: 0.78rem; }
+      .prep-meta-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+      .verify-btn-row { display: grid !important; grid-template-columns: 1fr 1fr auto; gap: 6px !important; }
+      .verify-btn-row .btn { padding: 8px 8px; font-size: 0.8rem; min-height: 42px; width: 100%; }
+
+      /* Active Test: fit entire screening stage on one screen without scrolling */
+      #view-test .card { padding: 12px; }
+      #view-test .card-header { margin-bottom: 8px !important; }
+      #view-test .card-title { font-size: 1rem; }
+      .ear-banner { padding: 10px 12px; margin-top: 10px !important; border-radius: 12px; }
+      .ear-label-big { font-size: 1.05rem; }
+      .readout-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+      .readout-box { padding: 8px 4px; border-radius: 10px; }
+      .readout-label { font-size: 0.68rem; margin-bottom: 2px; }
+      .readout-value { font-size: 1rem; }
+      .readout-sub { font-size: 0.66rem; }
+      .pulse-ring-wrap { gap: 8px; margin: 10px 0; }
+      .play-main-btn { min-height: 52px; font-size: 1rem; border-radius: 14px; }
+      .response-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+      .response-btn { min-height: 54px; padding: 8px 4px; font-size: 0.92rem; border-radius: 12px; flex-direction: column; }
+      .response-btn .key-hint { display: none; }
+
+      /* Free Frequency Studio: fit in one mobile screen */
+      .wave-canvas { height: 92px; }
+      .preset-grid { gap: 5px; }
+      .preset-btn { min-height: 32px; padding: 4px 9px; font-size: 0.76rem; }
+      #studioChannelGroup { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6px !important; }
+      #studioChannelGroup .btn { width: 100%; padding: 6px 4px; font-size: 0.8rem; }
+
+      /* Results: 2-column KPI grid & compact actions */
+      #resultKpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .stat-card { padding: 10px 12px; border-radius: 12px; }
+      .stat-label { font-size: 0.72rem; margin-bottom: 3px; }
+      .stat-value { font-size: 1.05rem; }
+      .stat-note { font-size: 0.72rem; }
+      .btn { min-height: 44px; padding: 8px 14px; font-size: 0.88rem; }
+      .btn-sm { min-height: 36px; padding: 5px 10px; font-size: 0.8rem; }
+      .inline-actions .btn { width: auto; flex: 1 1 auto; }
+      footer { margin-top: 16px !important; padding: 12px 10px !important; font-size: 0.76rem !important; }
     }
 
     /* Print / PDF Medical Summary */
@@ -1242,7 +1310,7 @@
       </div>
 
       <!-- Feature Grid -->
-      <div class="grid-3" style="margin-bottom: 20px;">
+      <div class="grid-3 home-feature-grid" style="margin-bottom: 20px;">
         <button class="feature-card" data-start-mode="quick">
           <div>
             <div class="feature-icon">⚡</div>
@@ -1374,10 +1442,10 @@
             <p class="card-subtitle" style="margin-bottom: 12px;">
               點擊下方按鈕播放溫和的 1000 Hz 確認音（相對等級 4 / -42 dBFS），確認聲音僅從對應的單側耳機傳出且音量舒適。
             </p>
-            <div class="inline-actions" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 12px;">
-              <button type="button" class="btn btn-left" id="verifyLeftBtn">✕ 播放左耳測試音 (L)</button>
-              <button type="button" class="btn btn-right" id="verifyRightBtn">○ 播放右耳測試音 (R)</button>
-              <button type="button" class="btn btn-outline" id="verifyStopBtn">■ 停止聲音</button>
+            <div class="inline-actions verify-btn-row" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 12px;">
+              <button type="button" class="btn btn-left" id="verifyLeftBtn">✕ 播放左耳 (L)</button>
+              <button type="button" class="btn btn-right" id="verifyRightBtn">○ 播放右耳 (R)</button>
+              <button type="button" class="btn btn-outline" id="verifyStopBtn">■ 停止</button>
             </div>
             <label class="check-item" style="background: var(--bg-elevated);">
               <input type="checkbox" id="channelVerifiedCheck" />
@@ -1387,12 +1455,11 @@
 
           <!-- Metadata for History Comparison -->
           <div class="card" style="background: var(--bg-subtle); margin-bottom: 18px;">
-            <h3 style="margin: 0 0 6px; font-size: 1rem;">測試條件與主觀症狀紀錄（供歷史比對）</h3>
-            <p class="card-subtitle" style="margin-bottom: 12px;">填寫耳機與裝置音量可協助系統於未來比對時提醒可比性差異。</p>
-            <div class="grid-3" style="margin-bottom: 12px;">
+            <h3 style="margin: 0 0 6px; font-size: 1rem;">測試條件紀錄（供歷史比對）</h3>
+            <div class="grid-3 prep-meta-row" style="margin-bottom: 10px;">
               <div class="field">
                 <label for="metaHeadphone">耳機型號</label>
-                <input id="metaHeadphone" class="input" type="text" placeholder="例如：AirPods Pro 2 / 有線耳機" />
+                <input id="metaHeadphone" class="input" type="text" placeholder="例如：AirPods Pro" />
               </div>
               <div class="field">
                 <label for="metaVolume">裝置音量設定</label>
@@ -1407,20 +1474,27 @@
                 </select>
               </div>
             </div>
-            <div class="field" style="margin-bottom: 12px;">
-              <label>目前主觀症狀（可複選）</label>
-              <div class="chip-group" id="symptomChecks">
-                <label class="chip-check symptom"><input type="checkbox" value="耳悶感" /> 耳悶感</label>
-                <label class="chip-check symptom"><input type="checkbox" value="耳鳴" /> 耳鳴</label>
-                <label class="chip-check symptom"><input type="checkbox" value="頭暈或眩暈" /> 頭暈或眩暈</label>
-                <label class="chip-check symptom"><input type="checkbox" value="單側聽覺較悶" /> 單側聽覺較悶</label>
-                <label class="chip-check symptom"><input type="checkbox" value="近期感冒或鼻塞" /> 近期感冒或鼻塞</label>
+            <details>
+              <summary style="cursor:pointer; font-size:0.86rem; font-weight:700; color:var(--primary); padding:4px 0;">
+                ＋ 展開填寫主觀症狀與備註（選填）
+              </summary>
+              <div style="margin-top: 10px;">
+                <div class="field" style="margin-bottom: 10px;">
+                  <label>目前主觀症狀（可複選）</label>
+                  <div class="chip-group" id="symptomChecks">
+                    <label class="chip-check symptom"><input type="checkbox" value="耳悶感" /> 耳悶感</label>
+                    <label class="chip-check symptom"><input type="checkbox" value="耳鳴" /> 耳鳴</label>
+                    <label class="chip-check symptom"><input type="checkbox" value="頭暈或眩暈" /> 頭暈或眩暈</label>
+                    <label class="chip-check symptom"><input type="checkbox" value="單側聽覺較悶" /> 單側聽覺較悶</label>
+                    <label class="chip-check symptom"><input type="checkbox" value="近期感冒或鼻塞" /> 近期感冒或鼻塞</label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="metaNotes">備註（選填）</label>
+                  <textarea id="metaNotes" placeholder="例如：剛搭完飛機、熬夜後測試、左耳較疲勞等"></textarea>
+                </div>
               </div>
-            </div>
-            <div class="field">
-              <label for="metaNotes">備註（選填）</label>
-              <textarea id="metaNotes" placeholder="例如：剛搭完飛機、熬夜後測試、左耳較疲勞等"></textarea>
-            </div>
+            </details>
           </div>
 
           <!-- Step 7: Disclaimer Consent -->
