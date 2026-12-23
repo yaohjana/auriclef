@@ -1,0 +1,22 @@
+name: AuriClef QA (test only)
+on:
+  pull_request:
+    branches: [main]
+    paths: ['index.html', 'sw.js', 'manifest.json', 'tests/**', 'package.json', '.github/workflows/qa.yml']
+  push:
+    branches: [feature/v1.1]
+permissions:
+  contents: read
+jobs:
+  unit-and-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
