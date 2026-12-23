@@ -1,0 +1,3899 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuriClef｜智慧聽力自我篩檢系統</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0b4f7a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AuriClef" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #eaf1f8;
+      --bg-muted: #e2ebf4;
+      --text: #0f2238;
+      --text-secondary: #4a607a;
+      --text-muted: #6c819b;
+      --border: #d5e1ee;
+      --border-strong: #b8cbe0;
+      --primary: #0b4f7a;
+      --primary-hover: #083b5c;
+      --primary-soft: rgba(11, 79, 122, 0.1);
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+      --left-ear: #2563eb;
+      --left-ear-soft: rgba(37, 99, 235, 0.12);
+      --right-ear: #dc2626;
+      --right-ear-soft: rgba(220, 38, 38, 0.12);
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --warn-border: #f59e0b;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --danger-border: #ef4444;
+      --success: #047857;
+      --success-bg: #d1fae5;
+      --shadow-sm: 0 2px 8px rgba(11, 44, 77, 0.06);
+      --shadow-md: 0 8px 24px rgba(11, 44, 77, 0.09);
+      --shadow-lg: 0 16px 40px rgba(11, 44, 77, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --focus-ring: 0 0 0 3px rgba(13, 148, 136, 0.45);
+    }
+
+    [data-theme="dark"] {
+      --bg: #09131f;
+      --bg-elevated: #102033;
+      --bg-subtle: #162a42;
+      --bg-muted: #1c3450;
+      --text: #eef4fa;
+      --text-secondary: #a8bdd4;
+      --text-muted: #7f98b5;
+      --border: #233c59;
+      --border-strong: #33557a;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+      --left-ear: #60a5fa;
+      --left-ear-soft: rgba(96, 165, 250, 0.16);
+      --right-ear: #f87171;
+      --right-ear-soft: rgba(248, 113, 113, 0.16);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-border: #d97706;
+      --danger: #fca5a5;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --danger-border: #ef4444;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0b4f7a 0%, #0d9488 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+      min-height: 40px;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlide 0.24s ease-out;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view { animation: none; }
+      .wave-path { animation: none !important; }
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0b3c5d 0%, #0d6e78 65%, #0f8b8d 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 24px;
+    }
+
+    .hero-wave-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .wave-path {
+      animation: waveFloat 8s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+
+    .wave-path.wave-2 {
+      animation-duration: 11s;
+      animation-direction: alternate-reverse;
+    }
+
+    @keyframes waveFloat {
+      0% { transform: translateX(-18px) scaleY(0.95); }
+      100% { transform: translateX(18px) scaleY(1.06); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2.2vw, 1.28rem);
+      opacity: 0.94;
+      margin: 0 0 14px;
+      font-weight: 500;
+    }
+
+    .hero-desc {
+      margin: 0 0 22px;
+      max-width: 600px;
+      font-size: 0.95rem;
+      opacity: 0.88;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-ear-graphic {
+      width: 148px;
+      height: 148px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .feature-icon.teal {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .feature-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.06rem;
+      font-weight: 700;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .feature-meta {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: var(--font);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s, border-color 0.16s, transform 0.1s, opacity 0.16s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-sm { min-height: 38px; padding: 6px 14px; font-size: 0.86rem; border-radius: 10px; }
+    .btn-lg { min-height: 56px; padding: 14px 26px; font-size: 1.06rem; border-radius: 14px; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .btn-primary { color: #061826; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .btn-accent { color: #05201e; }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-white {
+      background: #ffffff;
+      color: #0b3c5d;
+    }
+    .btn-white:hover:not(:disabled) { background: #e8f3fa; }
+
+    .btn-ghost-white {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+    .btn-ghost-white:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
+
+    .btn-outline {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-subtle); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-danger:hover:not(:disabled) { opacity: 0.92; }
+
+    .btn-danger-outline {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .btn-left {
+      background: var(--left-ear-soft);
+      color: var(--left-ear);
+      border-color: var(--left-ear);
+    }
+    .btn-left:hover:not(:disabled) { background: var(--left-ear); color: #fff; }
+
+    .btn-right {
+      background: var(--right-ear-soft);
+      color: var(--right-ear);
+      border-color: var(--right-ear);
+    }
+    .btn-right:hover:not(:disabled) { background: var(--right-ear); color: #fff; }
+
+    /* Alerts & Banners */
+    .alert {
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.92rem;
+    }
+
+    .alert-title {
+      font-weight: 800;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.98rem;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--text);
+    }
+    .alert-warn .alert-title { color: var(--warn); }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--text);
+    }
+    .alert-danger .alert-title { color: var(--danger); }
+
+    .alert-info {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .alert-info .alert-title { color: var(--primary); }
+
+    .non-clinical-banner {
+      background: linear-gradient(90deg, var(--primary-soft), var(--accent-soft));
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--primary);
+      letter-spacing: 0.02em;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .badge-left {
+      background: var(--left-ear-soft);
+      color: var(--left-ear);
+      border-color: color-mix(in srgb, var(--left-ear) 40%, transparent);
+    }
+
+    .badge-right {
+      background: var(--right-ear-soft);
+      color: var(--right-ear);
+      border-color: color-mix(in srgb, var(--right-ear) 40%, transparent);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.94rem;
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: border-color 0.16s, background 0.16s;
+    }
+
+    .check-item:hover { border-color: var(--accent); }
+
+    .check-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .chip-check input { accent-color: var(--danger); width: 17px; height: 17px; }
+    .chip-check.symptom input { accent-color: var(--primary); }
+
+    /* Mode Selector Cards */
+    .mode-option {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      background: var(--bg-elevated);
+      transition: border-color 0.18s, background 0.18s;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .mode-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Active Screening Stage */
+    .test-stage {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.35s ease;
+    }
+
+    .ear-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--left-ear);
+      background: var(--left-ear-soft);
+    }
+
+    .ear-banner.right {
+      border-color: var(--right-ear);
+      background: var(--right-ear-soft);
+    }
+
+    .ear-label-big {
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ear-banner.left .ear-label-big { color: var(--left-ear); }
+    .ear-banner.right .ear-label-big { color: var(--right-ear); }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .readout-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .readout-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .readout-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      font-family: var(--mono);
+      color: var(--text);
+    }
+
+    .readout-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .pulse-ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .play-main-btn {
+      width: 100%;
+      max-width: 340px;
+      min-height: 64px;
+      font-size: 1.15rem;
+      border-radius: 18px;
+      position: relative;
+    }
+
+    .play-main-btn.playing {
+      box-shadow: 0 0 0 8px var(--accent-soft);
+    }
+
+    .response-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .response-btn {
+      min-height: 68px;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 1.05rem;
+      border-radius: 16px;
+    }
+
+    .response-btn .key-hint {
+      font-size: 0.72rem;
+      opacity: 0.75;
+      font-weight: 600;
+    }
+
+    /* Charts */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-elevated);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 12px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-width: 0;
+      user-select: none;
+    }
+
+    #resultChartSvg, #compareChartSvg {
+      min-width: 520px;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 13px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.84rem;
+      z-index: 20;
+      min-width: 190px;
+      display: none;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* KPI Stat Cards */
+    .stat-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-note {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Sliders & Studio */
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    [data-theme="dark"] .preset-btn.active { color: #061826; }
+
+    .wave-canvas {
+      width: 100%;
+      height: 150px;
+      display: block;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 20, 36, 0.65);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 620px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* History item */
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      flex-wrap: wrap;
+    }
+
+    .history-item:hover { border-color: var(--border-strong); }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .mobile-nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg-elevated);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 120;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .mobile-nav { display: grid; }
+      main { padding: 16px 14px 92px; }
+      .hero { padding: 26px 20px; }
+      .hero-content { grid-template-columns: 1fr; }
+      .hero-ear-graphic { display: none; }
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .readout-grid { grid-template-columns: 1fr; }
+      .response-grid { grid-template-columns: 1fr; }
+      .response-btn { min-height: 58px; flex-direction: row; justify-content: center; }
+      .card { padding: 16px; }
+      .btn { width: 100%; }
+      .hero-actions .btn, .inline-actions .btn { width: auto; flex: 1 1 auto; }
+      .topbar-inner { padding: 8px 12px; }
+    }
+
+    /* Print / PDF Medical Summary */
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .topbar, .mobile-nav, .no-print, .toast, .modal-backdrop { display: none !important; }
+      main { max-width: 100%; padding: 0; margin: 0; }
+      .view { display: none !important; }
+      #view-results { display: block !important; }
+      .card, .stat-card, .alert, .chart-wrap {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        break-inside: avoid;
+      }
+      .non-clinical-banner {
+        border: 2px solid #000000 !important;
+        color: #000000 !important;
+        background: #f1f5f9 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <button class="brand" id="brandHomeBtn" aria-label="返回 AuriClef 首頁">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 10a6 6 0 1 1 12 0c0 3.5-2.5 5-3.5 7.5a2.5 2.5 0 0 1-4.8-.8"/>
+            <path d="M10 10a2 2 0 1 1 4 0c0 1.4-1.2 2-1.5 3.2"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">AuriClef</span>
+          <span class="brand-sub">了解你的聽覺變化</span>
+        </span>
+      </button>
+
+      <nav class="nav-links" aria-label="主要導覽">
+        <button class="nav-btn active" data-nav="home">首頁</button>
+        <button class="nav-btn" data-nav="prep">開始篩檢</button>
+        <button class="nav-btn" data-nav="studio">自由頻率</button>
+        <button class="nav-btn" data-nav="history">歷史紀錄</button>
+        <button class="nav-btn" data-nav="guide">使用說明</button>
+        <button class="nav-btn" data-nav="safety">安全聲明</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" id="topbarInstallBtn" title="安裝到手機或電腦主畫面" aria-label="安裝到手機" style="min-height:40px; padding:6px 12px;">
+          📲 安裝
+        </button>
+        <button class="icon-btn" id="globalStopBtn" title="立即停止所有聲音 (Esc)" aria-label="立即停止所有聲音">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" title="切換淺色/深色模式" aria-label="切換淺色或深色模式">
+          <svg id="themeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="appMain">
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="view active" aria-labelledby="homeHeading">
+      <div class="hero">
+        <svg class="hero-wave-bg" viewBox="0 0 1200 320" preserveAspectRatio="none" aria-hidden="true">
+          <path class="wave-path" d="M0,160 C150,80 300,240 450,160 C600,80 750,240 900,160 C1050,80 1150,200 1200,150" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+          <path class="wave-path wave-2" d="M0,195 C180,260 360,110 540,190 C720,270 900,100 1080,185 C1140,210 1180,190 1200,180" fill="none" stroke="#99f6e4" stroke-width="2"/>
+          <path class="wave-path" d="M0,120 C200,180 400,50 600,125 C800,200 1000,60 1200,130" fill="none" stroke="#bae6fd" stroke-width="1.5"/>
+        </svg>
+
+        <div class="hero-content">
+          <div>
+            <div class="hero-badge">
+              <span>僅供教育與研究性質</span> · <span>離線運作</span> · <span>有異常請儘速求助醫師</span>
+            </div>
+            <h1 id="homeHeading">AuriClef</h1>
+            <p class="hero-subtitle">了解你的聽覺變化</p>
+            <p class="hero-desc">
+              透過耳機在不同頻率下進行左右耳主觀聽覺相對比較，記錄個人歷史趨勢與重複一致性。所有音訊均由本機 Web Audio API 即時產生，絕不上傳任何健康資料。
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-white btn-lg" data-start-mode="quick">開始快速篩檢</button>
+              <button class="btn btn-ghost-white btn-lg" data-start-mode="full">完整頻率測試</button>
+              <button class="btn btn-ghost-white" data-nav="studio">自由頻率測試</button>
+              <button class="btn btn-ghost-white" id="heroInstallBtn">📲 安裝到手機</button>
+            </div>
+          </div>
+          <div class="hero-ear-graphic" aria-hidden="true">
+            <svg width="86" height="86" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="28" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path d="M22 28a11 11 0 1 1 22 0c0 6-4.5 9-6.2 13.5a4.5 4.5 0 0 1-8.5-1.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+              <path d="M29 28a4 4 0 1 1 8 0c0 2.5-2.2 3.8-2.8 6" stroke="#99f6e4" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M12 24c-2.5 4.8-2.5 11.2 0 16" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M7 20c-3.5 7-3.5 17 0 24" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Urgent Red-Flag Reminder on Home -->
+      <div class="alert alert-danger" style="margin-bottom: 20px;">
+        <div class="alert-title">
+          <span>⚠️</span> 突發性聽覺變化請優先就醫
+        </div>
+        <div>
+          若您目前出現<strong>突然發生的單側聽力下降、聽力短時間內快速惡化、新發耳鳴合併聽力下降、耳悶合併明顯聽覺差異，或嚴重眩暈</strong>，請立即前往耳鼻喉科接受正式聽力檢查。
+        </div>
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <button class="feature-card" data-start-mode="quick">
+          <div>
+            <div class="feature-icon">⚡</div>
+            <h3 style="margin-top:12px;">快速篩檢</h3>
+            <p>涵蓋 250 至 8000 Hz 共 6 個主要頻率，約 3–5 分鐘完成左右耳初步相對比較。</p>
+          </div>
+          <div class="feature-meta"><span>6 頻率 · 左右耳獨立</span><span>開始 →</span></div>
+        </button>
+
+        <button class="feature-card" data-start-mode="full">
+          <div>
+            <div class="feature-icon teal">📊</div>
+            <h3 style="margin-top:12px;">完整頻率測試</h3>
+            <p>涵蓋 125 至 8000 Hz 共 11 個細分頻率（含半八度頻點），建立更完整的自我觀察曲線。</p>
+          </div>
+          <div class="feature-meta"><span>11 頻率 · 含重複一致性檢查</span><span>開始 →</span></div>
+        </button>
+
+        <button class="feature-card" data-start-mode="low">
+          <div>
+            <div class="feature-icon">〰️</div>
+            <h3 style="margin-top:12px;">低頻專項測試</h3>
+            <p>專注 63 至 500 Hz 共 9 個低頻點，觀察低頻主觀聽覺差異（須留意耳機密合誤差）。</p>
+          </div>
+          <div class="feature-meta"><span>9 低頻點 · 63–500 Hz</span><span>開始 →</span></div>
+        </button>
+
+        <button class="feature-card" data-nav="studio">
+          <div>
+            <div class="feature-icon teal">🎛️</div>
+            <h3 style="margin-top:12px;">自由頻率測試</h3>
+            <p>手動調整頻率、左/右/雙耳聲道與相對輸出等級，搭配即時正弦波示意（具安全上限）。</p>
+          </div>
+          <div class="feature-meta"><span>63–8000 Hz 自由探索</span><span>開啟 →</span></div>
+        </button>
+
+        <button class="feature-card" data-nav="history">
+          <div>
+            <div class="feature-icon">📈</div>
+            <h3 style="margin-top:12px;">歷史紀錄與趨勢</h3>
+            <p>檢視過往紀錄、雙次曲線疊加比較、單頻趨勢與左右耳差異變化，支援多格式匯出。</p>
+          </div>
+          <div class="feature-meta"><span id="homeRecordCount">尚無紀錄</span><span>檢視 →</span></div>
+        </button>
+
+        <button class="feature-card" data-nav="guide">
+          <div>
+            <div class="feature-icon">📘</div>
+            <h3 style="margin-top:12px;">使用說明與安全聲明</h3>
+            <p>了解相對輸出等級與 dBFS 定義、為何不等於臨床 dB HL，以及正確配戴耳機步驟。</p>
+          </div>
+          <div class="feature-meta"><span>必讀指南與免責聲明</span><span>閱讀 →</span></div>
+        </button>
+      </div>
+
+      <div class="non-clinical-banner">
+        非臨床聽力圖｜未經專業校準｜教育與研究及自我參考
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PREP ==================== -->
+    <section id="view-prep" class="view" aria-labelledby="prepHeading">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="prepHeading">測試前準備與安全確認</h2>
+              <p class="card-subtitle">請依序完成以下檢查，確保測試安全且具自我比較價值。</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-nav="home">返回首頁</button>
+          </div>
+
+          <!-- Red-flag Triage FIRST -->
+          <div class="alert alert-danger" style="margin-bottom: 18px;">
+            <div class="alert-title">🩺 第一步：急性症狀篩查（請優先確認）</div>
+            <p style="margin: 0 0 10px;">您目前是否有以下任何狀況？（若有任何一項，請先勾選以查看醫療建議）</p>
+            <div class="chip-group" id="redFlagChecks">
+              <label class="chip-check"><input type="checkbox" value="突然發生的單側聽力下降" /> 突然發生的單側聽力下降</label>
+              <label class="chip-check"><input type="checkbox" value="聽力短時間內快速惡化" /> 聽力短時間內快速惡化</label>
+              <label class="chip-check"><input type="checkbox" value="新發生的耳鳴合併聽力下降" /> 新發生的耳鳴合併聽力下降</label>
+              <label class="chip-check"><input type="checkbox" value="耳悶合併明顯聽覺差異" /> 耳悶合併明顯聽覺差異</label>
+              <label class="chip-check"><input type="checkbox" value="嚴重眩暈" /> 嚴重眩暈</label>
+            </div>
+            <div id="urgentMedicalAdvice" style="display:none; margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--bg-elevated); border: 2px solid var(--danger);">
+              <strong style="color: var(--danger); font-size: 1rem;">🚨 建議您立即前往耳鼻喉科就醫</strong>
+              <p style="margin: 6px 0 0; font-size: 0.9rem;">
+                您勾選的症狀屬於需要專業醫師評估的警訊，請立即前往耳鼻喉科接受正式純音聽力檢查與醫療評估。
+              </p>
+            </div>
+          </div>
+
+          <!-- Mode Selector -->
+          <h3 style="margin: 0 0 10px; font-size: 1rem;">選擇測試模式</h3>
+          <div class="grid-3" style="margin-bottom: 14px;" id="prepModeGrid">
+            <button type="button" class="mode-option selected" data-select-mode="quick">
+              <div style="font-weight:800; margin-bottom:4px;">⚡ 快速篩檢</div>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">250, 500, 1000, 2000, 4000, 8000 Hz（6 頻率）</div>
+            </button>
+            <button type="button" class="mode-option" data-select-mode="full">
+              <div style="font-weight:800; margin-bottom:4px;">📊 完整頻率測試</div>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">125–8000 Hz 含半八度（11 頻率）</div>
+            </button>
+            <button type="button" class="mode-option" data-select-mode="low">
+              <div style="font-weight:800; margin-bottom:4px;">〰️ 低頻專項測試</div>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">63–500 Hz 低頻細分（9 頻率）</div>
+            </button>
+          </div>
+
+          <div id="lowFreqWarning" class="alert alert-warn" style="display:none; margin-bottom: 16px;">
+            <div class="alert-title">⚠️ 低頻專項測試誤差提醒</div>
+            <div>
+              多數消費級耳機在 63–250 Hz 的低頻頻率響應差異極大，且耳塞密合程度、頭戴壓迫力與環境低頻噪音（如冷氣、電扇、交通聲）均會造成顯著誤差。結果僅適合作為同副耳機、相同配戴狀態下的前後比較參考。
+            </div>
+          </div>
+
+          <!-- Step-by-step Prep Checklist -->
+          <h3 style="margin: 16px 0 10px; font-size: 1rem;">環境與耳機準備（請逐項確認）</h3>
+          <div class="stack" style="gap: 10px; margin-bottom: 18px;">
+            <label class="check-item"><input type="checkbox" class="prep-step-check" /> <span><strong>1. 前往安靜環境：</strong>關閉電扇、冷氣或避開環境噪音。</span></label>
+            <label class="check-item"><input type="checkbox" class="prep-step-check" /> <span><strong>2. 配戴左右聲道獨立的耳機：</strong>請勿使用手機或電腦內建喇叭進行測試。</span></label>
+            <label class="check-item"><input type="checkbox" class="prep-step-check" /> <span><strong>3. 確認耳機左右方向：</strong>確認 L 配戴於左耳、R 配戴於右耳。</span></label>
+            <label class="check-item"><input type="checkbox" class="prep-step-check" /> <span><strong>4. 關閉音訊後處理：</strong>請關閉系統的單聲道音訊、等化器（EQ）、空間音訊或降噪增強功能。</span></label>
+            <label class="check-item"><input type="checkbox" class="prep-step-check" /> <span><strong>5. 調整裝置音量：</strong>將裝置音量設定在「低且舒適」的固定位置（建議記下音量百分比，供日後比對）。</span></label>
+          </div>
+
+          <!-- Step 6: Stereo Channel Verification -->
+          <div class="card" style="background: var(--bg-subtle); margin-bottom: 18px;">
+            <h3 style="margin: 0 0 6px; font-size: 1rem;">6. 左右聲道確認測試</h3>
+            <p class="card-subtitle" style="margin-bottom: 12px;">
+              點擊下方按鈕播放溫和的 1000 Hz 確認音（相對等級 4 / -42 dBFS），確認聲音僅從對應的單側耳機傳出且音量舒適。
+            </p>
+            <div class="inline-actions" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 12px;">
+              <button type="button" class="btn btn-left" id="verifyLeftBtn">✕ 播放左耳測試音 (L)</button>
+              <button type="button" class="btn btn-right" id="verifyRightBtn">○ 播放右耳測試音 (R)</button>
+              <button type="button" class="btn btn-outline" id="verifyStopBtn">■ 停止聲音</button>
+            </div>
+            <label class="check-item" style="background: var(--bg-elevated);">
+              <input type="checkbox" id="channelVerifiedCheck" />
+              <span>我已完成左右聲道測試，確認左耳與右耳方向正確，且目前音量溫和舒適。</span>
+            </label>
+          </div>
+
+          <!-- Metadata for History Comparison -->
+          <div class="card" style="background: var(--bg-subtle); margin-bottom: 18px;">
+            <h3 style="margin: 0 0 6px; font-size: 1rem;">測試條件與主觀症狀紀錄（供歷史比對）</h3>
+            <p class="card-subtitle" style="margin-bottom: 12px;">填寫耳機與裝置音量可協助系統於未來比對時提醒可比性差異。</p>
+            <div class="grid-3" style="margin-bottom: 12px;">
+              <div class="field">
+                <label for="metaHeadphone">耳機型號</label>
+                <input id="metaHeadphone" class="input" type="text" placeholder="例如：AirPods Pro 2 / 有線耳機" />
+              </div>
+              <div class="field">
+                <label for="metaVolume">裝置音量設定</label>
+                <input id="metaVolume" class="input" type="text" placeholder="例如：30% 或 5 格" />
+              </div>
+              <div class="field">
+                <label for="metaEnv">環境安靜程度</label>
+                <select id="metaEnv" class="input">
+                  <option value="安靜室內">安靜室內</option>
+                  <option value="微弱背景音">微弱背景音</option>
+                  <option value="略吵雜（可能影響結果）">略吵雜（可能影響結果）</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom: 12px;">
+              <label>目前主觀症狀（可複選）</label>
+              <div class="chip-group" id="symptomChecks">
+                <label class="chip-check symptom"><input type="checkbox" value="耳悶感" /> 耳悶感</label>
+                <label class="chip-check symptom"><input type="checkbox" value="耳鳴" /> 耳鳴</label>
+                <label class="chip-check symptom"><input type="checkbox" value="頭暈或眩暈" /> 頭暈或眩暈</label>
+                <label class="chip-check symptom"><input type="checkbox" value="單側聽覺較悶" /> 單側聽覺較悶</label>
+                <label class="chip-check symptom"><input type="checkbox" value="近期感冒或鼻塞" /> 近期感冒或鼻塞</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="metaNotes">備註（選填）</label>
+              <textarea id="metaNotes" placeholder="例如：剛搭完飛機、熬夜後測試、左耳較疲勞等"></textarea>
+            </div>
+          </div>
+
+          <!-- Step 7: Disclaimer Consent -->
+          <div class="alert alert-info" style="margin-bottom: 16px;">
+            <div class="alert-title">7. 安全資訊與免責聲明確認</div>
+            <p style="margin: 0 0 10px; font-size: 0.88rem;">
+              <strong>本工具僅供教育、研究與一般聽覺自我觀察及相對比較性質</strong>，不屬於經臨床驗證的聽力診斷儀器，不可取代醫師診斷或正式聽力檢查。結果不能換算為 dB HL 或 dB SPL。<strong>若察覺任何聽覺異常、不適或症狀，請儘速求助醫師。</strong>測試時請保持低且舒適音量，若出現不適、疼痛或耳鳴加重，請立即停止。
+            </p>
+            <label class="check-item" style="background: var(--bg-elevated);">
+              <input type="checkbox" id="disclaimerAgreeCheck" />
+              <span>我已閱讀並同意上述安全資訊與免責聲明，了解本工具僅供教育與研究性質、非醫療診斷儀器，有異常將儘速求助醫師。</span>
+            </label>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content: flex-end;">
+            <button type="button" class="btn btn-outline" id="quickCheckAllBtn">一鍵勾選環境步驟 (1–5)</button>
+            <button type="button" class="btn btn-accent btn-lg" id="beginTestBtn" disabled>開始聽覺篩檢 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ACTIVE TEST ==================== -->
+    <section id="view-test" class="view" aria-labelledby="testHeading">
+      <div class="test-stage stack">
+        <div class="card">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div>
+              <h2 class="card-title" id="testHeading">互動式聽覺篩檢</h2>
+              <p class="card-subtitle" id="testModeBadge">模式：快速篩檢</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="pauseTestBtn">暫停</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="endTestBtn">結束測試</button>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">
+            <span id="testProgressLabel">進度：第 1 / 12 項</span>
+            <span id="testPercentLabel">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="testProgressBar">
+            <div class="progress-fill" id="testProgressFill" style="width: 0%;"></div>
+          </div>
+
+          <div style="margin-top: 18px;" id="earBanner" class="ear-banner left">
+            <div class="ear-label-big" id="earBannerLabel">✕ 目前測試：左耳 (L)</div>
+            <span class="badge" id="trialPhaseBadge">主要頻率測試</span>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-box">
+              <div class="readout-label">目前頻率</div>
+              <div class="readout-value" id="testFreqVal">1000 Hz</div>
+              <div class="readout-sub">純正弦波</div>
+            </div>
+            <div class="readout-box">
+              <div class="readout-label">相對輸出等級</div>
+              <div class="readout-value" id="testLevelVal">等級 3 / 10</div>
+              <div class="readout-sub" id="testDbfsVal">-47.0 dBFS (0.45%)</div>
+            </div>
+            <div class="readout-box">
+              <div class="readout-label">音訊狀態</div>
+              <div class="readout-value" id="testAudioState" style="font-size:1.15rem;">待播放</div>
+              <div class="readout-sub" id="testHintSub">點擊下方播放測試音</div>
+            </div>
+          </div>
+
+          <div class="pulse-ring-wrap">
+            <button type="button" class="btn btn-primary play-main-btn" id="playToneBtn">
+              ▶ 播放測試音 (1.5 秒)
+            </button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-outline btn-sm" id="replayToneBtn">↻ 重播 (R)</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="stopToneBtn">■ 立即停止聲音 (Esc)</button>
+            </div>
+          </div>
+
+          <div class="response-grid" role="group" aria-label="聽覺回應按鈕">
+            <button type="button" class="btn btn-accent response-btn" id="respHeardBtn" disabled>
+              <span>✓ 有聽到</span>
+              <span class="key-hint">快捷鍵 1</span>
+            </button>
+            <button type="button" class="btn btn-outline response-btn" id="respNotHeardBtn" disabled>
+              <span>✕ 沒聽到</span>
+              <span class="key-hint">快捷鍵 2</span>
+            </button>
+            <button type="button" class="btn btn-outline response-btn" id="respUnsureBtn" disabled>
+              <span>? 不確定</span>
+              <span class="key-hint">快捷鍵 3</span>
+            </button>
+          </div>
+
+          <p style="margin: 16px 0 0; font-size: 0.82rem; color: var(--text-muted); text-align: center;">
+            提示：測試過程包含重複確認與隨機無聲試次以減少猜測。若到達等級 10（-12 dBFS 保守數位上限）仍未聽見，系統將記錄為「未聽見」，不會繼續提高輸出。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: RESULTS ==================== -->
+    <section id="view-results" class="view" aria-labelledby="resultsHeading">
+      <div class="stack">
+        <div class="non-clinical-banner">
+          非臨床聽力圖｜未經專業校準｜教育與研究及自我參考
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="resultsHeading">聽覺自我觀察結果報告</h2>
+              <p class="card-subtitle" id="resultMetaSummary">—</p>
+            </div>
+            <div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="exportPngBtn">匯出 PNG</button>
+              <button type="button" class="btn btn-outline btn-sm" id="exportJsonBtn">匯出 JSON</button>
+              <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">匯出 CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" id="printPdfBtn">列印 / 儲存 PDF</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Medical Safety Alert on Results -->
+          <div id="resultSafetyAlert" class="alert alert-danger" style="display:none; margin-bottom: 16px;"></div>
+
+          <!-- Comparability Warning vs Previous -->
+          <div id="resultCompareWarn" class="alert alert-warn" style="display:none; margin-bottom: 16px;"></div>
+
+          <!-- Interactive SVG Chart -->
+          <div class="chart-wrap" id="resultChartWrap">
+            <svg id="resultChartSvg" class="chart-svg" viewBox="0 0 820 420" role="img" aria-label="左右耳各頻率相對輸出反應分布圖"></svg>
+            <div id="resultChartTooltip" class="chart-tooltip"></div>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item" style="color: var(--left-ear);">✕ 左耳（可辨識最低相對輸出）</span>
+            <span class="legend-item" style="color: var(--right-ear);">○ 右耳（可辨識最低相對輸出）</span>
+            <span class="legend-item">✕↓ / ○↓ 達數位上限仍未聽見（非臨床閾值）</span>
+            <span class="legend-item">空白點：未完成（不補值）</span>
+          </div>
+          <p style="margin: 8px 0 0; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+            說明：Y 軸為數位相對輸出等級（等級 1 = -57 dBFS 較弱；等級 10 = -12 dBFS 保守上限），僅反映在本次裝置與耳機條件下的相對差異，不等於 dB HL 或 dB SPL。
+          </p>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid-4" id="resultKpiGrid">
+          <div class="stat-card">
+            <div class="stat-label">左右耳主觀相對差異</div>
+            <div class="stat-value" id="kpiEarDiff">—</div>
+            <div class="stat-note" id="kpiEarDiffNote">以雙方皆聽見頻率計算</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">重複測試一致性</div>
+            <div class="stat-value" id="kpiConsistency">—</div>
+            <div class="stat-note" id="kpiConsistencyNote">僅反映操作重複性，非臨床準確率</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">與上次測試比較</div>
+            <div class="stat-value" id="kpiPrevDiff">—</div>
+            <div class="stat-note" id="kpiPrevDiffNote">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">未聽見項目數</div>
+            <div class="stat-value" id="kpiUnheard">—</div>
+            <div class="stat-note">達等級 10 (-12 dBFS) 未聽見</div>
+          </div>
+        </div>
+
+        <!-- Band Comparison -->
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 12px;">低頻、中頻與高頻相對比較</h3>
+          <div class="grid-3" id="bandCompareGrid"></div>
+        </div>
+
+        <!-- Detailed Table -->
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 12px;">各頻率相對輸出紀錄明細</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>頻率 (Hz)</th>
+                  <th>左耳 ✕（等級 / dBFS / 振幅）</th>
+                  <th>右耳 ○（等級 / dBFS / 振幅）</th>
+                  <th>左右耳相對差 (L - R)</th>
+                </tr>
+              </thead>
+              <tbody id="resultDetailTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Environment & Notes -->
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 10px;">測試條件、主觀症狀與限制說明</h3>
+          <div class="grid-2" id="resultMetaDetails"></div>
+          <div class="alert alert-info" style="margin-top: 14px;">
+            <div class="alert-title">測試限制與免責聲明（僅供教育與研究性質）</div>
+            <div style="font-size: 0.86rem;">
+              本工具<strong>僅供教育、研究及一般聽覺自我觀察與相對比較性質</strong>，不屬於經臨床驗證的聽力診斷儀器，不可取代醫師診斷、專業聽力檢查或醫療建議。由於耳機頻率響應、裝置音量、環境噪音、耳機配戴方式及音訊處理設定不同，測試結果可能存在顯著誤差，不能直接換算為臨床聽力閾值（dB HL）或實際聲壓（dB SPL）。<strong>若有任何聽覺異常、突然聽力下降、持續單側耳悶、耳鳴、眩暈或聽力快速惡化，請儘速求助醫師</strong>，切勿因使用本工具而延誤診斷或治療。
+            </div>
+          </div>
+        </div>
+
+        <div class="no-print" style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+          <button type="button" class="btn btn-primary" data-start-mode="quick">進行新的測試</button>
+          <button type="button" class="btn btn-outline" data-nav="history">前往歷史紀錄與趨勢</button>
+          <button type="button" class="btn btn-outline" data-nav="home">返回首頁</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: FREE FREQUENCY STUDIO ==================== -->
+    <section id="view-studio" class="view" aria-labelledby="studioHeading">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="studioHeading">自由頻率測試工具</h2>
+              <p class="card-subtitle">獨立控制頻率、聲道與相對數位輸出，附即時正弦波示意（具安全上限與播放時間限制）。</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-nav="home">返回首頁</button>
+          </div>
+
+          <div class="alert alert-warn" style="margin-bottom: 16px;">
+            <div class="alert-title">🔊 安全播放限制</div>
+            <div>
+              本工具最高限制於相對輸出等級 10（-12.0 dBFS / 25.1% 數位振幅）且單次播放最長 2.0 秒，不提供無限制連續播放。數位上限不代表實際聲壓安全上限，請保持裝置低音量。
+            </div>
+          </div>
+
+          <canvas id="studioWaveCanvas" class="wave-canvas" width="900" height="160" aria-label="即時正弦波波形示意"></canvas>
+
+          <div class="grid-2" style="margin-top: 18px;">
+            <div class="stack">
+              <div class="field">
+                <label for="studioFreqSlider">頻率：<span id="studioFreqDisplay" style="font-family:var(--mono); color:var(--primary);">1000 Hz</span></label>
+                <input type="range" id="studioFreqSlider" min="0" max="1000" value="571" aria-label="頻率滑桿" />
+                <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--text-muted); font-family:var(--mono);">
+                  <span>63 Hz</span><span>250 Hz</span><span>1000 Hz</span><span>4000 Hz</span><span>8000 Hz</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>常用頻率快速選擇</label>
+                <div class="preset-grid" id="studioFreqPresets"></div>
+              </div>
+
+              <div class="field">
+                <label>播放聲道</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;" id="studioChannelGroup">
+                  <button type="button" class="btn btn-left btn-sm" data-studio-ch="L">✕ 左耳 (L)</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-studio-ch="R">○ 右耳 (R)</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-studio-ch="B">雙耳 (L+R)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="field">
+                <label for="studioLevelSlider">
+                  相對輸出等級：<span id="studioLevelDisplay" style="font-family:var(--mono); color:var(--accent);">等級 3 / 10 (-47.0 dBFS · 0.45%)</span>
+                </label>
+                <input type="range" id="studioLevelSlider" min="1" max="10" step="1" value="3" aria-label="相對輸出等級" />
+                <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--text-muted);">
+                  <span>等級 1 (-57 dBFS)</span>
+                  <span>等級 10 (-12 dBFS 保守上限)</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="studioDurationSelect">單次播放時間（上限 2.0 秒）</label>
+                <select id="studioDurationSelect" class="input">
+                  <option value="1.0">1.0 秒</option>
+                  <option value="1.5" selected>1.5 秒（建議）</option>
+                  <option value="2.0">2.0 秒</option>
+                </select>
+              </div>
+
+              <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top: 6px;">
+                <button type="button" class="btn btn-accent btn-lg" id="studioPlayBtn" style="flex:1;">▶ 播放正弦波</button>
+                <button type="button" class="btn btn-danger btn-lg" id="studioStopBtn">■ 停止</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: HISTORY ==================== -->
+    <section id="view-history" class="view" aria-labelledby="historyHeading">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="historyHeading">歷史紀錄與趨勢分析</h2>
+              <p class="card-subtitle">所有紀錄皆儲存於您的瀏覽器本機（LocalStorage），不會上傳至任何伺服器。</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="exportAllJsonBtn">匯出全部 JSON</button>
+              <button type="button" class="btn btn-outline btn-sm" id="exportAllCsvBtn">匯出全部 CSV</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="deleteAllRecordsBtn">刪除全部紀錄</button>
+            </div>
+          </div>
+
+          <div id="historyEmptyState" class="alert" style="text-align:center; padding: 32px 18px;">
+            <p style="margin:0 0 12px; font-weight:700;">目前尚無已儲存的測試紀錄</p>
+            <button type="button" class="btn btn-primary" data-start-mode="quick">開始第一次快速篩檢</button>
+          </div>
+
+          <div id="historyList" class="stack" style="gap: 10px;"></div>
+        </div>
+
+        <!-- Overlay Comparison Card -->
+        <div class="card" id="compareSection" style="display:none;">
+          <h3 class="card-title" style="margin-bottom: 10px;">兩次測試曲線疊加比較</h3>
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="compareSelectA">基準測試 (A — 實線)</label>
+              <select id="compareSelectA" class="input"></select>
+            </div>
+            <div class="field">
+              <label for="compareSelectB">對照測試 (B — 虛線)</label>
+              <select id="compareSelectB" class="input"></select>
+            </div>
+          </div>
+          <div id="compareWarningBox" class="alert alert-warn" style="display:none; margin-bottom: 12px;"></div>
+          <div class="chart-wrap">
+            <svg id="compareChartSvg" class="chart-svg" viewBox="0 0 820 380" role="img" aria-label="兩次測試曲線疊加比較圖"></svg>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item" style="color:var(--left-ear);">━━ 左耳 A</span>
+            <span class="legend-item" style="color:var(--right-ear);">━━ 右耳 A</span>
+            <span class="legend-item" style="color:var(--left-ear);">╌╌ 左耳 B</span>
+            <span class="legend-item" style="color:var(--right-ear);">╌╌ 右耳 B</span>
+          </div>
+        </div>
+
+        <!-- Single Frequency Trend & L-R Asymmetry Trend -->
+        <div class="grid-2" id="trendsSection" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">單一頻率歷史趨勢</h3>
+              <select id="trendFreqSelect" class="input" style="width:auto; min-height:36px; padding:4px 10px;"></select>
+            </div>
+            <div class="chart-wrap">
+              <svg id="freqTrendSvg" class="chart-svg" viewBox="0 0 500 280" role="img" aria-label="單一頻率歷史趨勢圖"></svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">左右耳平均差異變化 (L - R)</h3>
+            </div>
+            <div class="chart-wrap">
+              <svg id="asymTrendSvg" class="chart-svg" viewBox="0 0 500 280" role="img" aria-label="左右耳差異歷史趨勢圖"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: GUIDE ==================== -->
+    <section id="view-guide" class="view" aria-labelledby="guideHeading">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="guideHeading">使用說明與音量單位說明</h2>
+            <button class="btn btn-outline btn-sm" data-nav="home">返回首頁</button>
+          </div>
+          <div class="stack">
+            <div>
+              <h3 style="margin:0 0 6px;">1. 為什麼不使用臨床 dB HL 或 dB SPL？</h3>
+              <p style="margin:0; color:var(--text-secondary);">
+                正式臨床聽力檢查須在隔音室中使用經聲學工程校準的聽力計與專屬耳機，才能精確對應人耳聽力閾值（dB HL）與實際聲壓級（dB SPL）。消費級手機、電腦與耳機因驅動單體靈敏度、阻抗、配戴密合度與系統音量不同，無法直接換算為臨床分貝。
+              </p>
+            </div>
+            <div>
+              <h3 style="margin:0 0 6px;">2. AuriClef 的相對輸出等級與 dBFS 定義</h3>
+              <p style="margin:0 0 8px; color:var(--text-secondary);">
+                本系統使用「相對輸出等級（等級 1 至 等級 10）」並同時標示數位振幅百分比與 <code>dBFS</code>（Decibels relative to Full Scale，定義為 <code>20 × log10(數位正弦波峰值振幅 / 1.0)</code>）。等級 1 為 -57.0 dBFS（0.14%），每升一級增加 5.0 dB，至保守數位上限等級 10 為 -12.0 dBFS（25.12%）。<strong>dBFS 僅表示數位訊號強度，不等於人耳聽力閾值。</strong>
+              </p>
+            </div>
+            <div>
+              <h3 style="margin:0 0 6px;">3. 如何讓歷史追蹤更具參考價值？</h3>
+              <ul style="margin:0; padding-left:20px; color:var(--text-secondary);">
+                <li>每次使用<strong>同一副耳機</strong>與<strong>同一台裝置</strong>。</li>
+                <li>將裝置音量固定在相同的百分比或格數，並記錄於測試前表單中。</li>
+                <li>選擇同樣安靜的環境，並關閉等化器、空間音訊與單聲道設定。</li>
+              </ul>
+            </div>
+            <div>
+              <h3 style="margin:0 0 6px;">4. 鍵盤快捷鍵（桌面版）</h3>
+              <p style="margin:0; color:var(--text-secondary);">
+                測試進行中：<code>Space</code> 播放測試音、<code>R</code> 重播、<code>1</code> 有聽到、<code>2</code> 沒聽到、<code>3</code> 不確定、<code>Esc</code> 立即停止所有聲音。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SAFETY & DISCLAIMER ==================== -->
+    <section id="view-safety" class="view" aria-labelledby="safetyHeading">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="safetyHeading">安全資訊與免責聲明</h2>
+            <button class="btn btn-outline btn-sm" data-nav="home">返回首頁</button>
+          </div>
+
+          <div class="alert alert-danger" style="margin-bottom: 16px;">
+            <div class="alert-title">🩺 儘速就醫警訊（切勿延誤）</div>
+            <ul style="margin: 6px 0 0; padding-left: 20px;">
+              <li>突然發生的單側聽力下降</li>
+              <li>聽力短時間內快速惡化</li>
+              <li>新發生的耳鳴合併聽力下降</li>
+              <li>耳悶合併明顯聽覺差異</li>
+              <li>嚴重眩暈</li>
+            </ul>
+            <p style="margin: 10px 0 0;">
+              若出現以上任一症狀，請儘速前往耳鼻喉科接受正式聽力檢查。<strong>切勿因居家篩檢結果看似正常而忽略症狀或延誤治療。</strong>
+            </p>
+          </div>
+
+          <div class="alert alert-info" style="margin-bottom: 16px;">
+            <div class="alert-title">📋 正式免責聲明（僅供教育與研究性質）</div>
+            <p style="margin: 0 0 10px;">
+              <strong>本工具僅供教育、研究、一般聽覺自我觀察及相對比較性質</strong>，不屬於經臨床驗證的聽力診斷儀器，不可取代醫師診斷、專業聽力檢查或醫療建議。
+            </p>
+            <p style="margin: 0 0 10px;">
+              由於耳機頻率響應、裝置音量、環境噪音、耳機配戴方式及音訊處理設定不同，測試結果可能存在顯著誤差，不能直接換算為臨床聽力閾值（dB HL）或實際聲壓（dB SPL）。
+            </p>
+            <p style="margin: 0 0 10px;">
+              <strong>若有任何聽覺異常、突然聽力下降、持續單側耳悶、耳鳴、眩暈或聽力快速惡化，請儘速求助醫師（耳鼻喉科）</strong>，切勿因使用本工具而延誤診斷或治療。
+            </p>
+            <p style="margin: 0;">
+              測試時請保持低且舒適的音量，若出現不適、疼痛或耳鳴加重，請立即停止。
+            </p>
+          </div>
+
+          <div class="alert">
+            <div class="alert-title">🔒 隱私與離線安全</div>
+            <div>
+              AuriClef 完全在您的瀏覽器本機執行，不使用外部 CDN，亦不上傳任何測試紀錄、耳機資訊或症狀備註至外部伺服器。您可隨時於「歷史紀錄」頁面刪除單筆或全部資料。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Persistent Educational & Medical Notice Footer -->
+    <footer style="margin-top: 28px; padding: 16px 18px; border-top: 1px solid var(--border); text-align: center; font-size: 0.84rem; color: var(--text-secondary);">
+      <div><strong>聲明：</strong>AuriClef 僅供教育、研究與一般聽覺自我觀察性質，非臨床醫療診斷儀器；<strong>若有任何聽覺異常或不適，請儘速求助專業醫師</strong>。</div>
+      <div style="margin-top: 6px; font-size: 0.72rem; color: var(--text-muted); opacity: 0.68; letter-spacing: 0.02em;">Developed by Dennis.Z 2026 v1.0</div>
+    </footer>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="行動版底部導覽">
+    <button class="mobile-nav-btn active" data-nav="home"><span>🏠</span><span>首頁</span></button>
+    <button class="mobile-nav-btn" data-nav="prep"><span>🎧</span><span>篩檢</span></button>
+    <button class="mobile-nav-btn" data-nav="studio"><span>🎛️</span><span>自由頻率</span></button>
+    <button class="mobile-nav-btn" data-nav="history"><span>📈</span><span>歷史</span></button>
+    <button class="mobile-nav-btn" data-nav="safety"><span>🛡️</span><span>安全</span></button>
+  </nav>
+
+  <!-- First-visit Disclaimer Modal -->
+  <div class="modal-backdrop" id="firstVisitModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h2 id="modalTitle" style="margin:0 0 10px;">歡迎使用 AuriClef｜安全與免責聲明</h2>
+      <div class="non-clinical-banner" style="margin-bottom: 14px;">
+        非臨床聽力圖｜未經專業校準｜教育與研究及自我參考
+      </div>
+      <p style="font-size:0.92rem; margin: 0 0 10px;">
+        <strong>本工具僅供教育、研究、一般聽覺自我觀察及相對比較性質</strong>，不屬於經臨床驗證的聽力診斷儀器，不可取代醫師診斷、專業聽力檢查或醫療建議。
+      </p>
+      <p style="font-size:0.92rem; margin: 0 0 10px;">
+        由於耳機頻率響應、裝置音量、環境噪音、耳機配戴方式及音訊處理設定不同，測試結果可能存在顯著誤差，不能直接換算為臨床聽力閾值（dB HL）或實際聲壓（dB SPL）。
+      </p>
+      <p style="font-size:0.92rem; margin: 0 0 12px; color: var(--danger); font-weight: 700;">
+        若有任何聽覺異常、突然聽力下降、持續單側耳悶、耳鳴、眩暈或聽力快速惡化，請儘速求助醫師，切勿因使用本工具而延誤診斷或治療。
+      </p>
+      <p style="font-size:0.92rem; margin: 0 0 18px;">
+        測試時請保持低且舒適的音量，若出現不適、疼痛或耳鳴加重，請立即停止。
+      </p>
+      <button type="button" class="btn btn-primary btn-lg" id="acceptFirstVisitBtn" style="width:100%;">我已了解並同意</button>
+    </div>
+  </div>
+
+  <!-- Pause / End Confirmation Modal -->
+  <div class="modal-backdrop" id="testControlModal" role="dialog" aria-modal="true" aria-labelledby="testModalTitle">
+    <div class="modal-box" style="max-width:440px;">
+      <h3 id="testModalTitle" style="margin:0 0 10px;">測試已暫停</h3>
+      <p id="testModalDesc" style="margin:0 0 18px; color:var(--text-secondary); font-size:0.94rem;">
+        音訊已立即停止。您可以繼續測試，或提前結束。
+      </p>
+      <div class="stack" style="gap:10px;" id="testModalActions"></div>
+    </div>
+  </div>
+
+  <!-- Install to Mobile (PWA) Guide Modal -->
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img src="./icons/icon-192.png" alt="AuriClef 圖示" width="52" height="52" style="border-radius:14px; box-shadow:var(--shadow-sm);" />
+          <div>
+            <h3 id="installModalTitle" style="margin:0; font-size:1.15rem;">將 AuriClef 安裝到手機</h3>
+            <div style="font-size:0.84rem; color:var(--text-secondary);">安裝後可如 App 般全螢幕啟動並支援離線使用</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeInstallModalBtn" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div id="installStandaloneStatus" class="alert alert-info" style="display:none; margin-bottom:14px;">
+        <div class="alert-title">✓ 已於獨立 App 模式中執行</div>
+        <div>您目前已經是從主畫面開啟 AuriClef，無須重複安裝。</div>
+      </div>
+
+      <div id="nativeInstallWrap" style="display:none; margin-bottom:16px;">
+        <button type="button" class="btn btn-accent btn-lg" id="triggerNativeInstallBtn" style="width:100%;">
+          📲 立即一鍵安裝 AuriClef
+        </button>
+      </div>
+
+      <div class="stack" style="gap:12px; margin-bottom:16px;">
+        <div class="card" style="padding:14px 16px; background:var(--bg-subtle);">
+          <div style="font-weight:800; margin-bottom:6px; color:var(--primary);">🍎 iPhone / iPad（Safari 瀏覽器）</div>
+          <ol style="margin:0; padding-left:20px; font-size:0.88rem; color:var(--text-secondary);">
+            <li>請使用 <strong>Safari</strong> 開啟本網站（勿用 LINE / FB 內建瀏覽器）。</li>
+            <li>點擊畫面底部的「<strong>分享</strong>」按鈕（方框含向上箭頭 ⬆️）。</li>
+            <li>向下滑動選單，點擊「<strong>加入主畫面</strong>」。</li>
+            <li>確認名稱為 <strong>AuriClef</strong> 後點擊右上角「<strong>新增</strong>」即可完成。</li>
+          </ol>
+        </div>
+
+        <div class="card" style="padding:14px 16px; background:var(--bg-subtle);">
+          <div style="font-weight:800; margin-bottom:6px; color:var(--accent);">🤖 Android 手機（Chrome / Edge）</div>
+          <ol style="margin:0; padding-left:20px; font-size:0.88rem; color:var(--text-secondary);">
+            <li>若上方出現「<strong>立即一鍵安裝 AuriClef</strong>」，可直接點擊完成安裝。</li>
+            <li>或點擊瀏覽器右上角「<strong>⋮</strong>」選單按鈕。</li>
+            <li>選擇「<strong>安裝應用程式</strong>」或「<strong>加到主畫面</strong>」。</li>
+            <li>點擊「<strong>安裝</strong>」，桌面即會出現 AuriClef 圖示並支援離線開啟。</li>
+          </ol>
+        </div>
+      </div>
+
+      <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-muted);">
+        提示：自動離線快取與一鍵安裝功能須於 HTTPS 網址（如 GitHub Pages）下啟用；若透過社交軟體內建瀏覽器開啟，請先選擇「以預設瀏覽器開啟」。
+      </p>
+      <button type="button" class="btn btn-outline" id="dismissInstallModalBtn" style="width:100%;">關閉教學</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================================
+         1. CONSTANTS & SAFE DIGITAL LEVEL SCALE
+         ============================================================ */
+      const STORAGE_RECORDS_KEY = 'auriclef_records_v1';
+      const STORAGE_SETTINGS_KEY = 'auriclef_settings_v1';
+
+      const NON_CLINICAL_LABEL = '非臨床聽力圖｜未經專業校準｜教育與研究及自我參考';
+
+      const MODES = {
+        quick: {
+          id: 'quick',
+          name: '快速篩檢',
+          frequencies: [250, 500, 1000, 2000, 4000, 8000],
+          repeatFreqs: [1000]
+        },
+        full: {
+          id: 'full',
+          name: '完整頻率測試',
+          frequencies: [125, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 6000, 8000],
+          repeatFreqs: [1000, 4000]
+        },
+        low: {
+          id: 'low',
+          name: '低頻專項測試',
+          frequencies: [63, 100, 125, 160, 200, 250, 315, 400, 500],
+          repeatFreqs: [250]
+        }
+      };
+
+      // Conservative digital output scale:
+      // Level 1 = -57 dBFS (0.141% peak amplitude)
+      // Level 10 = -12 dBFS (25.119% peak amplitude) — conservative ceiling
+      // Formula: dBFS = -62 + level * 5, amp = 10^(dBFS / 20)
+      const MIN_LEVEL = 1;
+      const MAX_LEVEL = 10;
+      const LEVEL_TABLE = {};
+      for (let lvl = MIN_LEVEL; lvl <= MAX_LEVEL; lvl++) {
+        const dbfs = -62 + lvl * 5;
+        const amp = Math.pow(10, dbfs / 20);
+        LEVEL_TABLE[lvl] = {
+          level: lvl,
+          dbfs,
+          amp,
+          ampPct: +(amp * 100).toFixed(2)
+        };
+      }
+
+      const STUDIO_PRESETS = [63, 125, 250, 500, 1000, 2000, 4000, 6000, 8000];
+
+      /* ============================================================
+         2. WEB AUDIO ENGINE (ChannelMergerNode strict L/R isolation)
+         ============================================================ */
+      class AudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.activeNodes = null;
+          this.stopTimer = null;
+          this.isPlaying = false;
+          this.onStateChange = null;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) throw new Error('此瀏覽器不支援 Web Audio API');
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          return this.ctx;
+        }
+
+        /**
+         * Play a pure sine tone with smooth envelope and strict channel routing.
+         * @param {Object} opts
+         * @param {number} opts.freq - Frequency in Hz (63..8000)
+         * @param {number} opts.level - Relative output level (1..10)
+         * @param {'L'|'R'|'B'} opts.channel - Left, Right, or Both
+         * @param {number} opts.duration - Duration in seconds (clamped 0.5..2.0)
+         * @param {boolean} opts.silent - If true, runs timing/UI without audible output (catch trial)
+         * @param {Function} opts.onEnd - Callback when playback finishes naturally
+         */
+        playTone({ freq, level, channel = 'L', duration = 1.5, silent = false, onEnd = null }) {
+          // Never allow overlapping tones
+          this.stop(true);
+
+          const clampedDur = Math.max(0.5, Math.min(2.0, Number(duration) || 1.5));
+          const clampedLevel = Math.max(MIN_LEVEL, Math.min(MAX_LEVEL, Math.round(level)));
+          const clampedFreq = Math.max(50, Math.min(8000, Number(freq) || 1000));
+          const targetAmp = silent ? 0 : LEVEL_TABLE[clampedLevel].amp;
+
+          this.isPlaying = true;
+          if (this.onStateChange) this.onStateChange(true);
+
+          if (!silent) {
+            const ctx = this.ensureContext();
+            const now = ctx.currentTime;
+            const fadeIn = 0.035;
+            const fadeOut = 0.045;
+
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(clampedFreq, now);
+
+            const masterGain = ctx.createGain();
+            masterGain.gain.setValueAtTime(0.00001, now);
+            masterGain.gain.linearRampToValueAtTime(targetAmp, now + fadeIn);
+            masterGain.gain.setValueAtTime(targetAmp, Math.max(now + fadeIn, now + clampedDur - fadeOut));
+            masterGain.gain.linearRampToValueAtTime(0.00001, now + clampedDur);
+
+            const leftGain = ctx.createGain();
+            const rightGain = ctx.createGain();
+            leftGain.gain.setValueAtTime(channel === 'L' || channel === 'B' ? 1 : 0, now);
+            rightGain.gain.setValueAtTime(channel === 'R' || channel === 'B' ? 1 : 0, now);
+
+            const merger = ctx.createChannelMerger(2);
+
+            osc.connect(masterGain);
+            masterGain.connect(leftGain);
+            masterGain.connect(rightGain);
+            leftGain.connect(merger, 0, 0);
+            rightGain.connect(merger, 0, 1);
+            merger.connect(ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + clampedDur + 0.02);
+
+            this.activeNodes = { osc, masterGain, leftGain, rightGain, merger };
+          }
+
+          this.stopTimer = setTimeout(() => {
+            this.stopTimer = null;
+            this.cleanupNodes();
+            this.isPlaying = false;
+            if (this.onStateChange) this.onStateChange(false);
+            if (typeof onEnd === 'function') onEnd();
+          }, clampedDur * 1000 + 30);
+        }
+
+        cleanupNodes() {
+          if (!this.activeNodes) return;
+          const { osc, masterGain, leftGain, rightGain, merger } = this.activeNodes;
+          try { osc.disconnect(); } catch (_) {}
+          try { masterGain.disconnect(); } catch (_) {}
+          try { leftGain.disconnect(); } catch (_) {}
+          try { rightGain.disconnect(); } catch (_) {}
+          try { merger.disconnect(); } catch (_) {}
+          this.activeNodes = null;
+        }
+
+        stop(silentInternal = false) {
+          if (this.stopTimer) {
+            clearTimeout(this.stopTimer);
+            this.stopTimer = null;
+          }
+          if (this.activeNodes && this.ctx) {
+            const now = this.ctx.currentTime;
+            try {
+              this.activeNodes.masterGain.gain.cancelScheduledValues(now);
+              this.activeNodes.masterGain.gain.setValueAtTime(
+                Math.max(0.00001, this.activeNodes.masterGain.gain.value),
+                now
+              );
+              this.activeNodes.masterGain.gain.linearRampToValueAtTime(0.00001, now + 0.015);
+              this.activeNodes.osc.stop(now + 0.02);
+            } catch (_) {}
+            const nodes = this.activeNodes;
+            this.activeNodes = null;
+            setTimeout(() => {
+              try { nodes.osc.disconnect(); } catch (_) {}
+              try { nodes.merger.disconnect(); } catch (_) {}
+            }, 30);
+          }
+          const wasPlaying = this.isPlaying;
+          this.isPlaying = false;
+          if (!silentInternal && wasPlaying && this.onStateChange) {
+            this.onStateChange(false);
+          }
+        }
+      }
+
+      const audio = new AudioEngine();
+
+      // Safety auto-stop on page hide or focus loss
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) audio.stop();
+      });
+      window.addEventListener('blur', () => {
+        audio.stop();
+      });
+
+      /* ============================================================
+         3. STORAGE & SETTINGS
+         ============================================================ */
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveRecords(records) {
+        localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+        updateHomeRecordCount();
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_SETTINGS_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveSettings(partial) {
+        const next = Object.assign(loadSettings(), partial);
+        localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(next));
+      }
+
+      /* ============================================================
+         4. UI UTILITIES & NAVIGATION
+         ============================================================ */
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+      let currentView = 'home';
+      let currentResultRecord = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = $('#toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function formatDateTime(iso) {
+        const d = new Date(iso);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function formatShortDate(iso) {
+        const d = new Date(iso);
+        return `${d.getMonth() + 1}/${d.getDate()}`;
+      }
+
+      function getDeviceInfo() {
+        const ua = navigator.userAgent;
+        let os = '未知裝置';
+        if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+        else if (/Android/i.test(ua)) os = 'Android';
+        else if (/Windows/i.test(ua)) os = 'Windows';
+        else if (/Mac OS X/i.test(ua)) os = 'macOS';
+        else if (/Linux/i.test(ua)) os = 'Linux';
+
+        let browser = '瀏覽器';
+        if (/Edg\//i.test(ua)) browser = 'Edge';
+        else if (/Chrome\//i.test(ua)) browser = 'Chrome';
+        else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) browser = 'Safari';
+        else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+        return `${os} · ${browser}`;
+      }
+
+      function navigate(viewId) {
+        // Always stop sound on view transition
+        audio.stop();
+        if (currentView === 'studio') stopStudioAnimation();
+
+        currentView = viewId;
+        $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewId}`));
+        $$('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === viewId));
+        $$('.mobile-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === viewId));
+
+        if (viewId === 'history') renderHistoryView();
+        if (viewId === 'studio') drawStudioWave(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        saveSettings({ theme });
+        const icon = $('#themeIcon');
+        if (theme === 'dark') {
+          icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>';
+        }
+        if (currentView === 'studio') drawStudioWave(audio.isPlaying);
+      }
+
+      function updateHomeRecordCount() {
+        const count = loadRecords().length;
+        const el = $('#homeRecordCount');
+        if (el) el.textContent = count > 0 ? `已儲存 ${count} 筆紀錄` : '尚無紀錄';
+      }
+
+      /* ============================================================
+         5. PRE-TEST PREPARATION LOGIC
+         ============================================================ */
+      let selectedModeId = 'quick';
+
+      function setSelectedMode(modeId) {
+        if (!MODES[modeId]) return;
+        selectedModeId = modeId;
+        $$('.mode-option').forEach((btn) => {
+          btn.classList.toggle('selected', btn.dataset.selectMode === modeId);
+        });
+        $('#lowFreqWarning').style.display = modeId === 'low' ? 'block' : 'none';
+      }
+
+      function validatePrepForm() {
+        const stepsChecked = $$('.prep-step-check').every((cb) => cb.checked);
+        const channelOk = $('#channelVerifiedCheck').checked;
+        const disclaimerOk = $('#disclaimerAgreeCheck').checked;
+        $('#beginTestBtn').disabled = !(stepsChecked && channelOk && disclaimerOk);
+      }
+
+      function updateRedFlagBanner() {
+        const checked = $$('#redFlagChecks input:checked').map((i) => i.value);
+        $('#urgentMedicalAdvice').style.display = checked.length > 0 ? 'block' : 'none';
+      }
+
+      /* ============================================================
+         6. INTERACTIVE SCREENING STATE MACHINE
+         ============================================================ */
+      let session = null;
+
+      function createScreeningSession(modeId, meta) {
+        const mode = MODES[modeId];
+        const tasks = [];
+        // Left ear all frequencies, then Right ear all frequencies
+        for (const ear of ['L', 'R']) {
+          for (const freq of mode.frequencies) {
+            tasks.push({ type: 'main', ear, freq });
+          }
+        }
+        // Repeat consistency check trials
+        for (const freq of mode.repeatFreqs) {
+          tasks.push({ type: 'repeat', ear: 'L', freq });
+          tasks.push({ type: 'repeat', ear: 'R', freq });
+        }
+
+        const results = { L: {}, R: {} };
+        for (const freq of mode.frequencies) {
+          results.L[freq] = { status: 'incomplete', level: null, dbfs: null, ampPct: null };
+          results.R[freq] = { status: 'incomplete', level: null, dbfs: null, ampPct: null };
+        }
+
+        return {
+          modeId,
+          modeName: mode.name,
+          frequencies: [...mode.frequencies],
+          tasks,
+          taskIndex: 0,
+          results,
+          repeatChecks: [],
+          silentTrials: { total: 0, falsePositives: 0 },
+          meta,
+          // Per-task adaptive state
+          currentLevel: 3,
+          lowestHeard: null,
+          heardCounts: {},
+          highestNotHeard: 0,
+          unsureAtLevel: 0,
+          ceilingMissCount: 0,
+          hasPlayedCurrent: false,
+          isSilentTrial: false,
+          silentInjectedThisTask: false,
+          paused: false
+        };
+      }
+
+      function initTaskState() {
+        if (!session) return;
+        session.currentLevel = 3;
+        session.lowestHeard = null;
+        session.heardCounts = {};
+        session.highestNotHeard = 0;
+        session.unsureAtLevel = 0;
+        session.ceilingMissCount = 0;
+        session.hasPlayedCurrent = false;
+        session.isSilentTrial = false;
+        session.silentInjectedThisTask = false;
+      }
+
+      function startScreening() {
+        const redFlags = $$('#redFlagChecks input:checked').map((i) => i.value);
+        const symptoms = $$('#symptomChecks input:checked').map((i) => i.value);
+        const meta = {
+          headphone: $('#metaHeadphone').value.trim() || '未填寫',
+          device: getDeviceInfo(),
+          deviceVolume: $('#metaVolume').value.trim() || '未填寫',
+          environment: $('#metaEnv').value,
+          redFlags,
+          symptoms,
+          notes: $('#metaNotes').value.trim()
+        };
+
+        session = createScreeningSession(selectedModeId, meta);
+        initTaskState();
+        navigate('test');
+        renderTestUI();
+      }
+
+      function renderTestUI() {
+        if (!session) return;
+        const task = session.tasks[session.taskIndex];
+        if (!task) return;
+
+        const total = session.tasks.length;
+        const done = session.taskIndex;
+        const pct = Math.round((done / total) * 100);
+
+        $('#testModeBadge').textContent = `模式：${session.modeName}`;
+        $('#testProgressLabel').textContent = `進度：第 ${done + 1} / ${total} 項`;
+        $('#testPercentLabel').textContent = `${pct}%`;
+        $('#testProgressFill').style.width = `${pct}%`;
+        $('#testProgressBar').setAttribute('aria-valuenow', String(pct));
+
+        const banner = $('#earBanner');
+        banner.className = `ear-banner ${task.ear === 'L' ? 'left' : 'right'}`;
+        $('#earBannerLabel').textContent =
+          task.ear === 'L' ? '✕ 目前測試：左耳 (L)' : '○ 目前測試：右耳 (R)';
+        $('#trialPhaseBadge').textContent =
+          task.type === 'repeat' ? '重複一致性確認' : '主要頻率測試';
+
+        const lvlInfo = LEVEL_TABLE[session.currentLevel];
+        $('#testFreqVal').textContent = `${task.freq} Hz`;
+        $('#testLevelVal').textContent = `等級 ${lvlInfo.level} / ${MAX_LEVEL}`;
+        $('#testDbfsVal').textContent = `${lvlInfo.dbfs.toFixed(1)} dBFS (${lvlInfo.ampPct}%)`;
+
+        $('#testAudioState').textContent = audio.isPlaying ? '播放中...' : '待播放';
+        $('#testHintSub').textContent = session.hasPlayedCurrent
+          ? '請選擇您的聽覺感受'
+          : '請先點擊「播放測試音」';
+
+        const respDisabled = !session.hasPlayedCurrent || audio.isPlaying;
+        $('#respHeardBtn').disabled = respDisabled;
+        $('#respNotHeardBtn').disabled = respDisabled;
+        $('#respUnsureBtn').disabled = respDisabled;
+        $('#playToneBtn').classList.toggle('playing', audio.isPlaying);
+      }
+
+      function playCurrentTestTone(isReplay = false) {
+        if (!session || session.paused) return;
+        const task = session.tasks[session.taskIndex];
+        if (!task) return;
+
+        // Decide whether to inject a random silent catch trial (~18% chance, never on very first trial, max 1 per task)
+        if (!isReplay && !session.hasPlayedCurrent && !session.silentInjectedThisTask && session.taskIndex >= 1) {
+          if (Math.random() < 0.18) {
+            session.isSilentTrial = true;
+            session.silentInjectedThisTask = true;
+          } else {
+            session.isSilentTrial = false;
+          }
+        }
+
+        $('#testAudioState').textContent = '播放中...';
+        $('#testHintSub').textContent = '請專注聆聽 1.5 秒';
+        $('#playToneBtn').classList.add('playing');
+        $('#respHeardBtn').disabled = true;
+        $('#respNotHeardBtn').disabled = true;
+        $('#respUnsureBtn').disabled = true;
+
+        audio.playTone({
+          freq: task.freq,
+          level: session.currentLevel,
+          channel: task.ear,
+          duration: 1.5,
+          silent: session.isSilentTrial,
+          onEnd: () => {
+            if (!session) return;
+            session.hasPlayedCurrent = true;
+            renderTestUI();
+          }
+        });
+      }
+
+      function handleTestResponse(resp) {
+        if (!session || !session.hasPlayedCurrent || audio.isPlaying) return;
+        audio.stop();
+
+        const task = session.tasks[session.taskIndex];
+
+        // Handle silent catch trial first (does not change staircase level)
+        if (session.isSilentTrial) {
+          session.silentTrials.total += 1;
+          if (resp === 'heard') {
+            session.silentTrials.falsePositives += 1;
+          }
+          session.isSilentTrial = false;
+          session.hasPlayedCurrent = false;
+          renderTestUI();
+          showToast('已記錄回應，請再次點擊「播放測試音」');
+          return;
+        }
+
+        const lvl = session.currentLevel;
+
+        if (resp === 'heard') {
+          session.unsureAtLevel = 0;
+          session.ceilingMissCount = 0;
+          session.heardCounts[lvl] = (session.heardCounts[lvl] || 0) + 1;
+          if (session.lowestHeard === null || lvl < session.lowestHeard) {
+            session.lowestHeard = lvl;
+          }
+
+          // Convergence criteria:
+          // 1) Confirmed twice at current lowest level
+          // 2) Or heard at level 1 twice
+          // 3) Or level directly above highestNotHeard and heard >= 1 after reversal
+          const confirmedAtLowest =
+            session.heardCounts[lvl] >= 2 ||
+            (session.highestNotHeard > 0 && lvl === session.highestNotHeard + 1 && session.heardCounts[lvl] >= 1);
+
+          if (confirmedAtLowest) {
+            finalizeCurrentTask('heard', lvl);
+            return;
+          }
+
+          if (lvl > MIN_LEVEL) {
+            session.currentLevel = lvl - 1;
+          } else {
+            // At MIN_LEVEL (1), ask once more to confirm
+            session.currentLevel = MIN_LEVEL;
+          }
+        } else if (resp === 'not_heard') {
+          session.unsureAtLevel = 0;
+          if (lvl > session.highestNotHeard) {
+            session.highestNotHeard = lvl;
+          }
+
+          // If we already heard the next level up, confirm that level once more
+          if (session.lowestHeard !== null && session.lowestHeard === lvl + 1) {
+            if ((session.heardCounts[lvl + 1] || 0) >= 2) {
+              finalizeCurrentTask('heard', lvl + 1);
+              return;
+            }
+            session.currentLevel = lvl + 1;
+          } else if (lvl >= MAX_LEVEL) {
+            session.ceilingMissCount += 1;
+            if (session.ceilingMissCount >= 2) {
+              finalizeCurrentTask('unheard', null);
+              return;
+            }
+            // Retry once at MAX_LEVEL without increasing output
+            session.currentLevel = MAX_LEVEL;
+          } else {
+            session.currentLevel = Math.min(MAX_LEVEL, lvl + 1);
+          }
+        } else if (resp === 'unsure') {
+          session.unsureAtLevel += 1;
+          if (session.unsureAtLevel >= 2) {
+            session.unsureAtLevel = 0;
+            if (lvl >= MAX_LEVEL) {
+              finalizeCurrentTask('unheard', null);
+              return;
+            }
+            session.currentLevel = Math.min(MAX_LEVEL, lvl + 1);
+          }
+        }
+
+        session.hasPlayedCurrent = false;
+        renderTestUI();
+      }
+
+      function finalizeCurrentTask(status, level) {
+        const task = session.tasks[session.taskIndex];
+        const entry =
+          status === 'heard'
+            ? {
+                status: 'heard',
+                level,
+                dbfs: LEVEL_TABLE[level].dbfs,
+                ampPct: LEVEL_TABLE[level].ampPct
+              }
+            : {
+                status: 'unheard',
+                level: null,
+                dbfs: null,
+                ampPct: null
+              };
+
+        if (task.type === 'main') {
+          session.results[task.ear][task.freq] = entry;
+        } else {
+          const initial = session.results[task.ear][task.freq];
+          session.repeatChecks.push({
+            ear: task.ear,
+            freq: task.freq,
+            initialStatus: initial.status,
+            initialLevel: initial.level,
+            repeatStatus: entry.status,
+            repeatLevel: entry.level
+          });
+        }
+
+        session.taskIndex += 1;
+        if (session.taskIndex >= session.tasks.length) {
+          completeSession(true);
+        } else {
+          initTaskState();
+          renderTestUI();
+        }
+      }
+
+      function completeSession(saveToHistory = true) {
+        audio.stop();
+        if (!session) return;
+
+        const record = {
+          id: `hs_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          timestamp: new Date().toISOString(),
+          modeId: session.modeId,
+          modeName: session.modeName,
+          frequencies: session.frequencies,
+          results: session.results,
+          consistency: {
+            repeatChecks: session.repeatChecks,
+            silentTrials: session.silentTrials
+          },
+          meta: session.meta
+        };
+
+        if (saveToHistory) {
+          const all = loadRecords();
+          all.unshift(record);
+          saveRecords(all);
+        }
+
+        session = null;
+        openResultRecord(record);
+      }
+
+      function openPauseModal(isEndMode = false) {
+        if (!session) return;
+        audio.stop();
+        session.paused = true;
+        const modal = $('#testControlModal');
+        const actions = $('#testModalActions');
+        actions.innerHTML = '';
+
+        if (isEndMode) {
+          $('#testModalTitle').textContent = '結束本次測試？';
+          $('#testModalDesc').textContent = '若提前結束，未完成的頻率將標記為「未完成」，絕不會自動補值。';
+
+          const saveBtn = document.createElement('button');
+          saveBtn.className = 'btn btn-primary';
+          saveBtn.textContent = '儲存目前進度並查看結果';
+          saveBtn.onclick = () => {
+            modal.classList.remove('open');
+            completeSession(true);
+          };
+
+          const discardBtn = document.createElement('button');
+          discardBtn.className = 'btn btn-danger-outline';
+          discardBtn.textContent = '放棄本次測試並返回首頁';
+          discardBtn.onclick = () => {
+            modal.classList.remove('open');
+            session = null;
+            navigate('home');
+          };
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.className = 'btn btn-outline';
+          cancelBtn.textContent = '繼續測試';
+          cancelBtn.onclick = () => {
+            modal.classList.remove('open');
+            if (session) session.paused = false;
+          };
+
+          actions.append(saveBtn, discardBtn, cancelBtn);
+        } else {
+          $('#testModalTitle').textContent = '測試已暫停';
+          $('#testModalDesc').textContent = '所有音訊已立即停止。您可以稍作休息後繼續。';
+
+          const resumeBtn = document.createElement('button');
+          resumeBtn.className = 'btn btn-primary';
+          resumeBtn.textContent = '繼續測試';
+          resumeBtn.onclick = () => {
+            modal.classList.remove('open');
+            if (session) session.paused = false;
+          };
+
+          const endBtn = document.createElement('button');
+          endBtn.className = 'btn btn-outline';
+          endBtn.textContent = '提前結束並儲存';
+          endBtn.onclick = () => {
+            modal.classList.remove('open');
+            completeSession(true);
+          };
+
+          actions.append(resumeBtn, endBtn);
+        }
+
+        modal.classList.add('open');
+      }
+
+      /* ============================================================
+         7. ANALYTICS HELPERS (NEUTRAL, NON-DIAGNOSTIC)
+         ============================================================ */
+      function computeEarStats(record) {
+        const freqs = record.frequencies;
+        const diffs = [];
+        let unheardCount = 0;
+
+        for (const f of freqs) {
+          const L = record.results.L[f];
+          const R = record.results.R[f];
+          if (L && L.status === 'unheard') unheardCount++;
+          if (R && R.status === 'unheard') unheardCount++;
+          if (L && R && L.status === 'heard' && R.status === 'heard') {
+            diffs.push({ freq: f, diff: L.level - R.level });
+          }
+        }
+
+        const meanDiff = diffs.length
+          ? diffs.reduce((s, d) => s + d.diff, 0) / diffs.length
+          : null;
+        const maxAbs = diffs.length
+          ? diffs.reduce((best, d) => (Math.abs(d.diff) > Math.abs(best.diff) ? d : best), diffs[0])
+          : null;
+
+        return { meanDiff, maxAbs, unheardCount, sharedCount: diffs.length };
+      }
+
+      function computeBandAverages(record) {
+        const bands = [
+          { key: 'low', label: '低頻 (≤ 500 Hz)', test: (f) => f <= 500 },
+          { key: 'mid', label: '中頻 (750–2000 Hz)', test: (f) => f >= 750 && f <= 2000 },
+          { key: 'high', label: '高頻 (≥ 3000 Hz)', test: (f) => f >= 3000 }
+        ];
+        return bands.map((b) => {
+          const lVals = [];
+          const rVals = [];
+          for (const f of record.frequencies) {
+            if (!b.test(f)) continue;
+            const L = record.results.L[f];
+            const R = record.results.R[f];
+            if (L && L.status === 'heard') lVals.push(L.level);
+            if (R && R.status === 'heard') rVals.push(R.level);
+          }
+          const avg = (arr) => (arr.length ? arr.reduce((a, c) => a + c, 0) / arr.length : null);
+          return {
+            label: b.label,
+            L: avg(lVals),
+            R: avg(rVals)
+          };
+        });
+      }
+
+      function computeConsistencySummary(record) {
+        const rc = (record.consistency && record.consistency.repeatChecks) || [];
+        const st = (record.consistency && record.consistency.silentTrials) || { total: 0, falsePositives: 0 };
+
+        let matchCount = 0;
+        for (const item of rc) {
+          if (item.initialStatus === 'heard' && item.repeatStatus === 'heard') {
+            if (Math.abs(item.initialLevel - item.repeatLevel) <= 1) matchCount++;
+          } else if (item.initialStatus === item.repeatStatus) {
+            matchCount++;
+          }
+        }
+
+        const repeatText = rc.length ? `${matchCount}/${rc.length} 項在 ±1 級內` : '無重複檢核';
+        const silentText = st.total
+          ? `無聲試次誤按 ${st.falsePositives}/${st.total}`
+          : '未觸發無聲試次';
+
+        return { repeatText, silentText, rc, st };
+      }
+
+      function checkComparability(recA, recB) {
+        const reasons = [];
+        const a = recA.meta || {};
+        const b = recB.meta || {};
+        if ((a.headphone || '') !== (b.headphone || '')) reasons.push('耳機型號不同');
+        if ((a.device || '') !== (b.device || '')) reasons.push('測試裝置不同');
+        if ((a.deviceVolume || '') !== (b.deviceVolume || '')) reasons.push('裝置音量設定不同');
+        return reasons;
+      }
+
+      /* ============================================================
+         8. SVG CHART RENDERERS (Log X-axis, Non-Clinical Y-axis)
+         ============================================================ */
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function getChartColors() {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return {
+          bg: dark ? '#102033' : '#ffffff',
+          grid: dark ? '#233c59' : '#e2ebf4',
+          axis: dark ? '#7f98b5' : '#64748b',
+          text: dark ? '#eef4fa' : '#0f2238',
+          muted: dark ? '#94a3b8' : '#64748b',
+          left: dark ? '#60a5fa' : '#2563eb',
+          right: dark ? '#f87171' : '#dc2626',
+          accent: dark ? '#2dd4bf' : '#0d9488'
+        };
+      }
+
+      function drawLeftCross(parent, x, y, color, size = 6, opacity = 1) {
+        const g = svgEl('g', { stroke: color, 'stroke-width': 2.5, 'stroke-linecap': 'round', opacity });
+        g.appendChild(svgEl('line', { x1: x - size, y1: y - size, x2: x + size, y2: y + size }));
+        g.appendChild(svgEl('line', { x1: x + size, y1: y - size, x2: x - size, y2: y + size }));
+        parent.appendChild(g);
+      }
+
+      function drawRightCircle(parent, x, y, color, r = 6.5, opacity = 1) {
+        const c = svgEl('circle', {
+          cx: x,
+          cy: y,
+          r,
+          fill: 'none',
+          stroke: color,
+          'stroke-width': 2.5,
+          opacity
+        });
+        parent.appendChild(c);
+      }
+
+      function drawDownArrow(parent, x, y, color) {
+        const p = svgEl('path', {
+          d: `M${x},${y + 9} L${x},${y + 20} M${x - 4},${y + 16} L${x},${y + 20} L${x + 4},${y + 16}`,
+          fill: 'none',
+          stroke: color,
+          'stroke-width': 2,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        });
+        parent.appendChild(p);
+      }
+
+      function renderResponseChart(svg, record, tooltipEl, compareRecord = null) {
+        const W = 820;
+        const H = compareRecord ? 380 : 420;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.innerHTML = '';
+
+        const colors = getChartColors();
+        const pad = { top: 42, right: 34, bottom: 56, left: 96 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        // Union of frequencies
+        const freqSet = new Set(record.frequencies);
+        if (compareRecord) compareRecord.frequencies.forEach((f) => freqSet.add(f));
+        const freqs = Array.from(freqSet).sort((a, b) => a - b);
+
+        const minF = Math.min(...freqs);
+        const maxF = Math.max(...freqs);
+        const logMin = Math.log2(minF * 0.88);
+        const logMax = Math.log2(maxF * 1.14);
+
+        const xOf = (f) => pad.left + ((Math.log2(f) - logMin) / (logMax - logMin)) * plotW;
+        // Y: Level 1 at top, Level 10 at bottom, Level 10.7 for unheard ceiling marker
+        const yOf = (lvl) => pad.top + ((lvl - 1) / 10.2) * plotH;
+
+        // Background
+        svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: colors.bg }));
+
+        // Watermark Header inside SVG
+        const bannerText = svgEl('text', {
+          x: W / 2,
+          y: 22,
+          'text-anchor': 'middle',
+          fill: colors.muted,
+          'font-size': 12,
+          'font-weight': 700
+        });
+        bannerText.textContent = NON_CLINICAL_LABEL;
+        svg.appendChild(bannerText);
+
+        // Horizontal grid lines (Levels 1..10)
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const y = yOf(lvl);
+          svg.appendChild(svgEl('line', {
+            x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+            stroke: colors.grid, 'stroke-width': lvl === 10 ? 1.6 : 1,
+            'stroke-dasharray': lvl === 10 ? '5 4' : 'none'
+          }));
+
+          const lbl = svgEl('text', {
+            x: pad.left - 10, y: y + 4,
+            'text-anchor': 'end', fill: colors.axis, 'font-size': 11, 'font-family': 'monospace'
+          });
+          lbl.textContent = `L${lvl} (${LEVEL_TABLE[lvl].dbfs}dB)`;
+          svg.appendChild(lbl);
+        }
+
+        // Ceiling label
+        const ceilLbl = svgEl('text', {
+          x: W - pad.right, y: yOf(10) - 5,
+          'text-anchor': 'end', fill: colors.muted, 'font-size': 10.5
+        });
+        ceilLbl.textContent = '保守數位上限 (-12 dBFS)';
+        svg.appendChild(ceilLbl);
+
+        // Vertical grid lines (log frequencies)
+        for (const f of freqs) {
+          const x = xOf(f);
+          svg.appendChild(svgEl('line', {
+            x1: x, y1: pad.top, x2: x, y2: H - pad.bottom,
+            stroke: colors.grid, 'stroke-width': 1
+          }));
+          const lbl = svgEl('text', {
+            x, y: H - pad.bottom + 20,
+            'text-anchor': 'middle', fill: colors.axis, 'font-size': 11.5, 'font-weight': 700
+          });
+          lbl.textContent = f >= 1000 ? `${f / 1000}k` : String(f);
+          svg.appendChild(lbl);
+        }
+
+        // Axis titles
+        const xTitle = svgEl('text', {
+          x: pad.left + plotW / 2, y: H - 12,
+          'text-anchor': 'middle', fill: colors.muted, 'font-size': 12, 'font-weight': 700
+        });
+        xTitle.textContent = '頻率 (Hz，對數刻度)';
+        svg.appendChild(xTitle);
+
+        const yTitle = svgEl('text', {
+          x: 16, y: pad.top + plotH / 2,
+          'text-anchor': 'middle', fill: colors.muted, 'font-size': 11.5, 'font-weight': 700,
+          transform: `rotate(-90 16 ${pad.top + plotH / 2})`
+        });
+        yTitle.textContent = '相對輸出等級 (dBFS)';
+        svg.appendChild(yTitle);
+
+        // Helper to plot one record's ear curve (NEVER interpolate across missing/unheard)
+        const plotSeries = (rec, ear, color, dashed = false, opacity = 1) => {
+          const recFreqs = rec.frequencies;
+          let segment = [];
+
+          const flushSegment = () => {
+            if (segment.length >= 2) {
+              const d = segment.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+              svg.appendChild(svgEl('path', {
+                d,
+                fill: 'none',
+                stroke: color,
+                'stroke-width': dashed ? 2.2 : 2.8,
+                'stroke-dasharray': dashed ? '7 5' : 'none',
+                opacity
+              }));
+            }
+            segment = [];
+          };
+
+          for (const f of recFreqs) {
+            const cell = rec.results[ear] && rec.results[ear][f];
+            if (!cell || cell.status === 'incomplete') {
+              flushSegment();
+              continue;
+            }
+            const x = xOf(f) + (ear === 'L' ? -3 : 3);
+            if (cell.status === 'heard') {
+              const y = yOf(cell.level);
+              segment.push({ x, y });
+              if (ear === 'L') drawLeftCross(svg, x, y, color, dashed ? 5 : 6.5, opacity);
+              else drawRightCircle(svg, x, y, color, dashed ? 5.2 : 6.5, opacity);
+            } else if (cell.status === 'unheard') {
+              flushSegment();
+              const y = yOf(10.35);
+              if (ear === 'L') drawLeftCross(svg, x, y, color, 5.5, opacity * 0.85);
+              else drawRightCircle(svg, x, y, color, 5.5, opacity * 0.85);
+              drawDownArrow(svg, x, y, color);
+            }
+          }
+          flushSegment();
+        };
+
+        if (compareRecord) {
+          plotSeries(compareRecord, 'L', colors.left, true, 0.65);
+          plotSeries(compareRecord, 'R', colors.right, true, 0.65);
+        }
+        plotSeries(record, 'L', colors.left, false, 1);
+        plotSeries(record, 'R', colors.right, false, 1);
+
+        // Interactive hover / tap columns for primary results chart
+        if (tooltipEl) {
+          for (const f of freqs) {
+            const x = xOf(f);
+            const hit = svgEl('rect', {
+              x: x - 20, y: pad.top, width: 40, height: plotH,
+              fill: 'transparent', cursor: 'pointer'
+            });
+
+            const showTip = (evt) => {
+              const L = record.results.L[f];
+              const R = record.results.R[f];
+              const fmt = (c) => {
+                if (!c || c.status === 'incomplete') return '未完成';
+                if (c.status === 'unheard') return '未聽見（達上限）';
+                return `等級 ${c.level} (${c.dbfs} dBFS · ${c.ampPct}%)`;
+              };
+              let diffTxt = '—';
+              if (L && R && L.status === 'heard' && R.status === 'heard') {
+                const d = L.level - R.level;
+                diffTxt = d === 0 ? '相同 (0 級)' : `${d > 0 ? '+' : ''}${d} 級`;
+              }
+              tooltipEl.innerHTML = `
+                <div style="font-weight:800; margin-bottom:6px;">${f} Hz</div>
+                <div style="color:${colors.left};">✕ 左耳：${fmt(L)}</div>
+                <div style="color:${colors.right};">○ 右耳：${fmt(R)}</div>
+                <div style="margin-top:4px; color:var(--text-secondary);">左右差 (L-R)：${diffTxt}</div>
+              `;
+              tooltipEl.style.display = 'block';
+              const wrapRect = svg.parentElement.getBoundingClientRect();
+              const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+              const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+              const relX = Math.min(wrapRect.width - 210, Math.max(10, clientX - wrapRect.left + 12));
+              const relY = Math.max(10, clientY - wrapRect.top - 30);
+              tooltipEl.style.left = `${relX}px`;
+              tooltipEl.style.top = `${relY}px`;
+            };
+
+            hit.addEventListener('mouseenter', showTip);
+            hit.addEventListener('mousemove', showTip);
+            hit.addEventListener('touchstart', showTip, { passive: true });
+            hit.addEventListener('mouseleave', () => { tooltipEl.style.display = 'none'; });
+            svg.appendChild(hit);
+          }
+        }
+      }
+
+      /* ============================================================
+         9. RESULTS VIEW RENDERING & EXPORTS (PNG, JSON, CSV, Print)
+         ============================================================ */
+      function openResultRecord(record) {
+        currentResultRecord = record;
+        navigate('results');
+
+        const meta = record.meta || {};
+        $('#resultMetaSummary').textContent =
+          `${formatDateTime(record.timestamp)} ｜ ${record.modeName} ｜ 耳機：${meta.headphone || '未填寫'} ｜ 裝置音量：${meta.deviceVolume || '未填寫'}`;
+
+        // Safety alert on result page
+        const stats = computeEarStats(record);
+        const hasRedFlags = meta.redFlags && meta.redFlags.length > 0;
+        const hasNotableAsym = stats.maxAbs && Math.abs(stats.maxAbs.diff) >= 3;
+        const alertEl = $('#resultSafetyAlert');
+
+        if (hasRedFlags || hasNotableAsym) {
+          alertEl.style.display = 'block';
+          const reasons = [];
+          if (hasRedFlags) reasons.push(`您於測試前勾選了警訊症狀（${meta.redFlags.join('、')}）`);
+          if (hasNotableAsym) reasons.push(`本次在 ${stats.maxAbs.freq} Hz 觀察到較明顯的左右耳主觀相對差異（${Math.abs(stats.maxAbs.diff)} 級）`);
+          alertEl.innerHTML = `
+            <div class="alert-title">🩺 建議接受專業聽力評估</div>
+            <div>${reasons.join('，且')}。本工具無法診斷耳科疾病，請儘速至耳鼻喉科接受正式純音聽力檢查；即使其他頻率看似相近，亦切勿忽略主觀症狀。</div>
+          `;
+        } else {
+          alertEl.style.display = 'none';
+        }
+
+        // Compare with previous record
+        const all = loadRecords();
+        const prev = all.find((r) => r.id !== record.id);
+        const compareWarnEl = $('#resultCompareWarn');
+
+        if (prev) {
+          const warnReasons = checkComparability(record, prev);
+          if (warnReasons.length > 0) {
+            compareWarnEl.style.display = 'block';
+            compareWarnEl.innerHTML = `
+              <div class="alert-title">⚠️ 與前一次測試的可比性提醒</div>
+              <div>本次與上一次測試（${formatDateTime(prev.timestamp)}）的條件存在差異：<strong>${warnReasons.join('、')}</strong>，因此兩次結果可能不具直接可比性。</div>
+            `;
+          } else {
+            compareWarnEl.style.display = 'none';
+          }
+
+          // Compute average shift across shared heard frequencies
+          const sharedDiffs = [];
+          for (const f of record.frequencies) {
+            for (const ear of ['L', 'R']) {
+              const cur = record.results[ear][f];
+              const old = prev.results[ear] && prev.results[ear][f];
+              if (cur && old && cur.status === 'heard' && old.status === 'heard') {
+                sharedDiffs.push(cur.level - old.level);
+              }
+            }
+          }
+          if (sharedDiffs.length > 0) {
+            const avgShift = sharedDiffs.reduce((a, b) => a + b, 0) / sharedDiffs.length;
+            $('#kpiPrevDiff').textContent = `${avgShift >= 0 ? '+' : ''}${avgShift.toFixed(1)} 級`;
+            $('#kpiPrevDiffNote').textContent = `對照 ${formatShortDate(prev.timestamp)}（正值代表需較高相對輸出）`;
+          } else {
+            $('#kpiPrevDiff').textContent = '無共同頻率';
+            $('#kpiPrevDiffNote').textContent = `前次為 ${prev.modeName}`;
+          }
+        } else {
+          compareWarnEl.style.display = 'none';
+          $('#kpiPrevDiff').textContent = '首次紀錄';
+          $('#kpiPrevDiffNote').textContent = '尚無前一次紀錄可比較';
+        }
+
+        // KPI Cards
+        if (stats.meanDiff === null) {
+          $('#kpiEarDiff').textContent = '資料不足';
+          $('#kpiEarDiffNote').textContent = '無雙耳皆聽見的共同頻率';
+        } else {
+          const sign = stats.meanDiff > 0 ? '+' : '';
+          $('#kpiEarDiff').textContent = `${sign}${stats.meanDiff.toFixed(1)} 級`;
+          if (Math.abs(stats.meanDiff) < 0.5) {
+            $('#kpiEarDiffNote').textContent = '左右耳平均相對輸出接近';
+          } else if (stats.meanDiff > 0) {
+            $('#kpiEarDiffNote').textContent = '左耳平均需較高相對輸出';
+          } else {
+            $('#kpiEarDiffNote').textContent = '右耳平均需較高相對輸出';
+          }
+        }
+
+        const cons = computeConsistencySummary(record);
+        $('#kpiConsistency').textContent = cons.repeatText;
+        $('#kpiConsistencyNote').textContent = `${cons.silentText}（非臨床準確率）`;
+        $('#kpiUnheard').textContent = `${stats.unheardCount} 項`;
+
+        // Chart
+        renderResponseChart($('#resultChartSvg'), record, $('#resultChartTooltip'));
+
+        // Band Comparison
+        const bands = computeBandAverages(record);
+        const bandGrid = $('#bandCompareGrid');
+        bandGrid.innerHTML = bands
+          .map((b) => {
+            const lTxt = b.L !== null ? `等級 ${b.L.toFixed(1)}` : '無資料';
+            const rTxt = b.R !== null ? `等級 ${b.R.toFixed(1)}` : '無資料';
+            const diffTxt =
+              b.L !== null && b.R !== null
+                ? `L - R：${b.L - b.R >= 0 ? '+' : ''}${(b.L - b.R).toFixed(1)} 級`
+                : '無法比較';
+            return `
+              <div class="stat-card">
+                <div class="stat-label">${b.label}</div>
+                <div style="display:flex; justify-content:space-between; margin:6px 0; font-weight:700;">
+                  <span style="color:var(--left-ear);">✕ 左耳：${lTxt}</span>
+                  <span style="color:var(--right-ear);">○ 右耳：${rTxt}</span>
+                </div>
+                <div class="stat-note">${diffTxt}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Detail Table
+        const tbody = $('#resultDetailTableBody');
+        tbody.innerHTML = record.frequencies
+          .map((f) => {
+            const L = record.results.L[f];
+            const R = record.results.R[f];
+            const fmtCell = (c) => {
+              if (!c || c.status === 'incomplete') return '<span style="color:var(--text-muted);">未完成</span>';
+              if (c.status === 'unheard') return '<strong style="color:var(--warn);">未聽見（達上限）</strong>';
+              return `等級 ${c.level} ｜ ${c.dbfs.toFixed(1)} dBFS ｜ ${c.ampPct}%`;
+            };
+            let diffStr = '—';
+            if (L && R && L.status === 'heard' && R.status === 'heard') {
+              const d = L.level - R.level;
+              diffStr = d === 0 ? '0 級' : `${d > 0 ? '+' : ''}${d} 級`;
+            }
+            return `
+              <tr>
+                <td><strong>${f} Hz</strong></td>
+                <td>${fmtCell(L)}</td>
+                <td>${fmtCell(R)}</td>
+                <td>${diffStr}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Meta details
+        const symptomsList = (meta.symptoms && meta.symptoms.length) ? meta.symptoms.join('、') : '無勾選';
+        const redFlagList = (meta.redFlags && meta.redFlags.length) ? meta.redFlags.join('、') : '無勾選';
+        $('#resultMetaDetails').innerHTML = `
+          <div class="stat-card">
+            <div class="stat-label">測試環境與設備</div>
+            <div style="font-size:0.9rem;">
+              <div>耳機型號：<strong>${escapeHtml(meta.headphone || '未填寫')}</strong></div>
+              <div>裝置資訊：${escapeHtml(meta.device || '未知')}</div>
+              <div>裝置音量：<strong>${escapeHtml(meta.deviceVolume || '未填寫')}</strong></div>
+              <div>環境狀態：${escapeHtml(meta.environment || '未填寫')}</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">主觀症狀與備註</div>
+            <div style="font-size:0.9rem;">
+              <div>警訊症狀：${escapeHtml(redFlagList)}</div>
+              <div>一般症狀：${escapeHtml(symptomsList)}</div>
+              <div>備註：${escapeHtml(meta.notes || '無')}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportRecordJSON(data, filename) {
+        const payload = {
+          notice: NON_CLINICAL_LABEL,
+          disclaimer: '本資料僅供教育、研究與自我觀察相對比較參考，非臨床聽力圖，不可換算為 dB HL 或 dB SPL；若有異常請儘速求助醫師。',
+          exportedAt: new Date().toISOString(),
+          data
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        triggerDownload(blob, filename);
+        showToast('已匯出 JSON 檔案');
+      }
+
+      function exportRecordsCSV(records, filename) {
+        const rows = [
+          [`# ${NON_CLINICAL_LABEL}`],
+          ['日期時間', '測試模式', '耳機型號', '裝置資訊', '裝置音量', '頻率(Hz)', '左耳狀態', '左耳相對等級', '左耳dBFS', '右耳狀態', '右耳相對等級', '右耳dBFS', '主觀症狀', '備註']
+        ];
+        for (const rec of records) {
+          const m = rec.meta || {};
+          const sym = [...(m.redFlags || []), ...(m.symptoms || [])].join(';');
+          for (const f of rec.frequencies) {
+            const L = rec.results.L[f] || {};
+            const R = rec.results.R[f] || {};
+            rows.push([
+              formatDateTime(rec.timestamp),
+              rec.modeName,
+              m.headphone || '',
+              m.device || '',
+              m.deviceVolume || '',
+              f,
+              L.status || 'incomplete',
+              L.level ?? '',
+              L.dbfs ?? '',
+              R.status || 'incomplete',
+              R.level ?? '',
+              R.dbfs ?? '',
+              sym,
+              (m.notes || '').replace(/\n/g, ' ')
+            ]);
+          }
+        }
+        const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        triggerDownload(blob, filename);
+        showToast('已匯出 CSV 檔案');
+      }
+
+      function exportResultPNG(record) {
+        const svg = $('#resultChartSvg');
+        const clone = svg.cloneNode(true);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        const svgData = new XMLSerializer().serializeToString(clone);
+
+        const canvas = document.createElement('canvas');
+        const W = 1200;
+        const H = 760;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Header
+        ctx.fillStyle = '#0b3c5d';
+        ctx.fillRect(0, 0, W, 84);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
+        ctx.fillText('AuriClef｜聽覺自我觀察紀錄圖表', 34, 42);
+        ctx.font = '16px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillText(NON_CLINICAL_LABEL, 34, 68);
+
+        const m = record.meta || {};
+        ctx.fillStyle = '#334155';
+        ctx.font = '15px "Noto Sans TC", sans-serif';
+        ctx.fillText(
+          `時間：${formatDateTime(record.timestamp)} ｜ 模式：${record.modeName} ｜ 耳機：${m.headphone || '未填寫'} ｜ 裝置音量：${m.deviceVolume || '未填寫'}`,
+          34, 114
+        );
+
+        const img = new Image();
+        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          ctx.drawImage(img, 40, 130, 1120, 560);
+          URL.revokeObjectURL(url);
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '13px "Noto Sans TC", sans-serif';
+          ctx.fillText(
+            '免責聲明：本圖表僅供教育與研究及自我參考，非臨床聽力圖，不可換算為 dB HL 或 dB SPL；若有聽覺異常請儘速求助醫師。',
+            34, 725
+          );
+
+          canvas.toBlob((blob) => {
+            if (blob) {
+              triggerDownload(blob, `AuriClef_${record.timestamp.slice(0, 10)}.png`);
+              showToast('已匯出 PNG 圖表');
+            }
+          }, 'image/png');
+        };
+        img.src = url;
+      }
+
+      /* ============================================================
+         10. HISTORY VIEW, OVERLAY COMPARISON & TRENDS
+         ============================================================ */
+      function renderHistoryView() {
+        const records = loadRecords();
+        const listEl = $('#historyList');
+        const emptyEl = $('#historyEmptyState');
+        const compareSec = $('#compareSection');
+        const trendsSec = $('#trendsSection');
+
+        if (records.length === 0) {
+          emptyEl.style.display = 'block';
+          listEl.innerHTML = '';
+          compareSec.style.display = 'none';
+          trendsSec.style.display = 'none';
+          return;
+        }
+
+        emptyEl.style.display = 'none';
+        listEl.innerHTML = records
+          .map((rec) => {
+            const m = rec.meta || {};
+            const stats = computeEarStats(rec);
+            const diffTxt =
+              stats.meanDiff === null ? '—' : `L-R 平均 ${stats.meanDiff >= 0 ? '+' : ''}${stats.meanDiff.toFixed(1)} 級`;
+            const tags = [...(m.redFlags || []), ...(m.symptoms || [])];
+            return `
+              <div class="history-item">
+                <div>
+                  <div style="font-weight:800; font-size:1rem;">
+                    ${formatDateTime(rec.timestamp)}
+                    <span class="badge badge-accent" style="margin-left:6px;">${rec.modeName}</span>
+                  </div>
+                  <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:4px;">
+                    耳機：${escapeHtml(m.headphone || '未填寫')} ｜ 音量：${escapeHtml(m.deviceVolume || '未填寫')} ｜ ${diffTxt}
+                  </div>
+                  ${tags.length ? `<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;">${tags.map((t) => `<span class="badge">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" data-open-rec="${rec.id}">檢視報告</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" data-del-rec="${rec.id}">刪除</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Bind item actions
+        listEl.querySelectorAll('[data-open-rec]').forEach((btn) => {
+          btn.onclick = () => {
+            const rec = records.find((r) => r.id === btn.dataset.openRec);
+            if (rec) openResultRecord(rec);
+          };
+        });
+        listEl.querySelectorAll('[data-del-rec]').forEach((btn) => {
+          btn.onclick = () => {
+            if (!confirm('確定要刪除這筆測試紀錄嗎？此操作無法復原。')) return;
+            const next = records.filter((r) => r.id !== btn.dataset.delRec);
+            saveRecords(next);
+            renderHistoryView();
+            showToast('已刪除該筆紀錄');
+          };
+        });
+
+        // Overlay comparison (>= 2 records)
+        if (records.length >= 2) {
+          compareSec.style.display = 'block';
+          const optHtml = records
+            .map((r) => `<option value="${r.id}">${formatDateTime(r.timestamp)} · ${r.modeName} (${escapeHtml(r.meta?.headphone || '未填寫')})</option>`)
+            .join('');
+          $('#compareSelectA').innerHTML = optHtml;
+          $('#compareSelectB').innerHTML = optHtml;
+          $('#compareSelectA').value = records[0].id;
+          $('#compareSelectB').value = records[1].id;
+          updateOverlayComparison();
+        } else {
+          compareSec.style.display = 'none';
+        }
+
+        // Trends (>= 2 records)
+        if (records.length >= 2) {
+          trendsSec.style.display = 'grid';
+          const allFreqs = Array.from(new Set(records.flatMap((r) => r.frequencies))).sort((a, b) => a - b);
+          const sel = $('#trendFreqSelect');
+          sel.innerHTML = allFreqs.map((f) => `<option value="${f}">${f} Hz</option>`).join('');
+          sel.value = allFreqs.includes(1000) ? '1000' : String(allFreqs[0]);
+          renderFreqTrendChart(records, Number(sel.value));
+          renderAsymTrendChart(records);
+        } else {
+          trendsSec.style.display = 'none';
+        }
+      }
+
+      function updateOverlayComparison() {
+        const records = loadRecords();
+        const recA = records.find((r) => r.id === $('#compareSelectA').value);
+        const recB = records.find((r) => r.id === $('#compareSelectB').value);
+        if (!recA || !recB) return;
+
+        const warnBox = $('#compareWarningBox');
+        const reasons = checkComparability(recA, recB);
+        if (reasons.length > 0) {
+          warnBox.style.display = 'block';
+          warnBox.innerHTML = `<div class="alert-title">⚠️ 可比性提醒</div><div>所選兩次測試的條件不同（<strong>${reasons.join('、')}</strong>），疊加曲線可能受設備或音量差異影響。</div>`;
+        } else {
+          warnBox.style.display = 'none';
+        }
+
+        renderResponseChart($('#compareChartSvg'), recA, null, recB);
+      }
+
+      function renderFreqTrendChart(records, freq) {
+        const svg = $('#freqTrendSvg');
+        const W = 500, H = 280;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.innerHTML = '';
+
+        const colors = getChartColors();
+        const ordered = [...records].reverse();
+        const pad = { top: 26, right: 20, bottom: 42, left: 46 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: colors.bg }));
+
+        const xOf = (i) => pad.left + (ordered.length === 1 ? plotW / 2 : (i / (ordered.length - 1)) * plotW);
+        const yOf = (lvl) => pad.top + ((lvl - 1) / 9) * plotH;
+
+        for (let lvl = 1; lvl <= 10; lvl += 3) {
+          const y = yOf(lvl);
+          svg.appendChild(svgEl('line', { x1: pad.left, y1: y, x2: W - pad.right, y2: y, stroke: colors.grid }));
+          const t = svgEl('text', { x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: colors.axis, 'font-size': 11 });
+          t.textContent = `L${lvl}`;
+          svg.appendChild(t);
+        }
+
+        ordered.forEach((rec, i) => {
+          const t = svgEl('text', { x: xOf(i), y: H - 16, 'text-anchor': 'middle', fill: colors.axis, 'font-size': 10.5 });
+          t.textContent = formatShortDate(rec.timestamp);
+          svg.appendChild(t);
+        });
+
+        for (const [ear, color] of [['L', colors.left], ['R', colors.right]]) {
+          const pts = [];
+          ordered.forEach((rec, i) => {
+            const c = rec.results[ear] && rec.results[ear][freq];
+            if (c && c.status === 'heard') {
+              pts.push({ x: xOf(i), y: yOf(c.level) });
+            }
+          });
+          if (pts.length >= 2) {
+            const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+            svg.appendChild(svgEl('path', { d, fill: 'none', stroke: color, 'stroke-width': 2.4 }));
+          }
+          pts.forEach((p) => {
+            if (ear === 'L') drawLeftCross(svg, p.x, p.y, color, 4.5);
+            else drawRightCircle(svg, p.x, p.y, color, 4.8);
+          });
+        }
+      }
+
+      function renderAsymTrendChart(records) {
+        const svg = $('#asymTrendSvg');
+        const W = 500, H = 280;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        svg.innerHTML = '';
+
+        const colors = getChartColors();
+        const ordered = [...records].reverse();
+        const pad = { top: 26, right: 20, bottom: 42, left: 48 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: colors.bg }));
+
+        const xOf = (i) => pad.left + (ordered.length === 1 ? plotW / 2 : (i / (ordered.length - 1)) * plotW);
+        // Range -5 to +5 levels
+        const yOf = (val) => pad.top + ((5 - Math.max(-5, Math.min(5, val))) / 10) * plotH;
+
+        for (const v of [-4, -2, 0, 2, 4]) {
+          const y = yOf(v);
+          svg.appendChild(svgEl('line', {
+            x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+            stroke: v === 0 ? colors.axis : colors.grid,
+            'stroke-dasharray': v === 0 ? '4 4' : 'none'
+          }));
+          const t = svgEl('text', { x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: colors.axis, 'font-size': 11 });
+          t.textContent = v > 0 ? `+${v}` : String(v);
+          svg.appendChild(t);
+        }
+
+        const pts = [];
+        ordered.forEach((rec, i) => {
+          const t = svgEl('text', { x: xOf(i), y: H - 16, 'text-anchor': 'middle', fill: colors.axis, 'font-size': 10.5 });
+          t.textContent = formatShortDate(rec.timestamp);
+          svg.appendChild(t);
+
+          const st = computeEarStats(rec);
+          if (st.meanDiff !== null) {
+            pts.push({ x: xOf(i), y: yOf(st.meanDiff) });
+          }
+        });
+
+        if (pts.length >= 2) {
+          const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          svg.appendChild(svgEl('path', { d, fill: 'none', stroke: colors.accent, 'stroke-width': 2.6 }));
+        }
+        pts.forEach((p) => {
+          svg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 5, fill: colors.accent }));
+        });
+      }
+
+      /* ============================================================
+         11. FREE FREQUENCY STUDIO & REALTIME SINE WAVE CANVAS
+         ============================================================ */
+      let studioFreq = 1000;
+      let studioLevel = 3;
+      let studioChannel = 'L';
+      let waveAnimId = null;
+      let wavePhase = 0;
+
+      function sliderToFreq(val) {
+        const minLog = Math.log2(63);
+        const maxLog = Math.log2(8000);
+        return Math.round(Math.pow(2, minLog + (val / 1000) * (maxLog - minLog)));
+      }
+
+      function freqToSlider(freq) {
+        const minLog = Math.log2(63);
+        const maxLog = Math.log2(8000);
+        return Math.round(((Math.log2(freq) - minLog) / (maxLog - minLog)) * 1000);
+      }
+
+      function updateStudioUI() {
+        $('#studioFreqDisplay').textContent = `${studioFreq} Hz`;
+        $('#studioFreqSlider').value = String(freqToSlider(studioFreq));
+
+        const info = LEVEL_TABLE[studioLevel];
+        $('#studioLevelDisplay').textContent = `等級 ${info.level} / ${MAX_LEVEL} (${info.dbfs.toFixed(1)} dBFS · ${info.ampPct}%)`;
+        $('#studioLevelSlider').value = String(studioLevel);
+
+        $$('#studioFreqPresets .preset-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.freq) === studioFreq);
+        });
+
+        $$('[data-studio-ch]').forEach((b) => {
+          const ch = b.dataset.studioCh;
+          b.className = 'btn btn-sm ' + (
+            ch === studioChannel
+              ? (ch === 'L' ? 'btn-left' : ch === 'R' ? 'btn-right' : 'btn-accent')
+              : 'btn-outline'
+          );
+        });
+
+        if (!waveAnimId) drawStudioWave(false);
+      }
+
+      function drawStudioWave(animate) {
+        const canvas = $('#studioWaveCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const colors = getChartColors();
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Centerline
+        ctx.strokeStyle = colors.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, H / 2);
+        ctx.lineTo(W, H / 2);
+        ctx.stroke();
+
+        // Sine wave scaled visually to frequency & relative level
+        const cycles = 2 + ((Math.log2(studioFreq) - Math.log2(63)) / (Math.log2(8000) - Math.log2(63))) * 14;
+        const visualAmp = 10 + (studioLevel / MAX_LEVEL) * (H * 0.36);
+
+        ctx.strokeStyle = studioChannel === 'L' ? colors.left : studioChannel === 'R' ? colors.right : colors.accent;
+        ctx.lineWidth = animate ? 3 : 2;
+        ctx.globalAlpha = animate ? 1 : 0.6;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 2) {
+          const t = (x / W) * cycles * Math.PI * 2 + wavePhase;
+          const y = H / 2 - Math.sin(t) * visualAmp;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        if (animate) {
+          wavePhase += 0.16;
+          waveAnimId = requestAnimationFrame(() => drawStudioWave(true));
+        }
+      }
+
+      function stopStudioAnimation() {
+        if (waveAnimId) {
+          cancelAnimationFrame(waveAnimId);
+          waveAnimId = null;
+        }
+        drawStudioWave(false);
+      }
+
+      /* ============================================================
+         12. EVENT BINDINGS & INITIALIZATION
+         ============================================================ */
+      function init() {
+        // Theme
+        const settings = loadSettings();
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(settings.theme || (prefersDark ? 'dark' : 'light'));
+
+        // First-visit disclaimer modal
+        if (!settings.acceptedFirstVisit) {
+          $('#firstVisitModal').classList.add('open');
+        }
+
+        $('#acceptFirstVisitBtn').onclick = () => {
+          saveSettings({ acceptedFirstVisit: true });
+          $('#firstVisitModal').classList.remove('open');
+        };
+
+        // Topbar & navigation
+        $('#brandHomeBtn').onclick = () => navigate('home');
+        $('#themeToggleBtn').onclick = () => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        };
+        $('#globalStopBtn').onclick = () => {
+          audio.stop();
+          stopStudioAnimation();
+          showToast('已立即停止所有音訊');
+        };
+
+        $$('[data-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => navigate(btn.dataset.nav));
+        });
+
+        $$('[data-start-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setSelectedMode(btn.dataset.startMode);
+            navigate('prep');
+          });
+        });
+
+        // Prep controls
+        $$('.mode-option').forEach((btn) => {
+          btn.onclick = () => setSelectedMode(btn.dataset.selectMode);
+        });
+
+        $$('#redFlagChecks input').forEach((cb) => {
+          cb.addEventListener('change', updateRedFlagBanner);
+        });
+
+        $$('.prep-step-check').forEach((cb) => cb.addEventListener('change', validatePrepForm));
+        $('#channelVerifiedCheck').addEventListener('change', validatePrepForm);
+        $('#disclaimerAgreeCheck').addEventListener('change', validatePrepForm);
+
+        $('#quickCheckAllBtn').onclick = () => {
+          $$('.prep-step-check').forEach((cb) => { cb.checked = true; });
+          validatePrepForm();
+        };
+
+        $('#verifyLeftBtn').onclick = () => {
+          audio.playTone({ freq: 1000, level: 4, channel: 'L', duration: 1.2 });
+          showToast('正在播放左耳確認音 (1000 Hz · 等級 4)');
+        };
+        $('#verifyRightBtn').onclick = () => {
+          audio.playTone({ freq: 1000, level: 4, channel: 'R', duration: 1.2 });
+          showToast('正在播放右耳確認音 (1000 Hz · 等級 4)');
+        };
+        $('#verifyStopBtn').onclick = () => audio.stop();
+
+        $('#beginTestBtn').onclick = startScreening;
+
+        // Active Test controls
+        $('#playToneBtn').onclick = () => playCurrentTestTone(false);
+        $('#replayToneBtn').onclick = () => playCurrentTestTone(true);
+        $('#stopToneBtn').onclick = () => {
+          audio.stop();
+          renderTestUI();
+          showToast('已停止音訊');
+        };
+        $('#respHeardBtn').onclick = () => handleTestResponse('heard');
+        $('#respNotHeardBtn').onclick = () => handleTestResponse('not_heard');
+        $('#respUnsureBtn').onclick = () => handleTestResponse('unsure');
+        $('#pauseTestBtn').onclick = () => openPauseModal(false);
+        $('#endTestBtn').onclick = () => openPauseModal(true);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            audio.stop();
+            stopStudioAnimation();
+            if (currentView === 'test' && session) renderTestUI();
+            return;
+          }
+          if (currentView !== 'test' || !session || session.paused) return;
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+          if (e.code === 'Space') {
+            e.preventDefault();
+            playCurrentTestTone(false);
+          } else if (e.key === 'r' || e.key === 'R') {
+            playCurrentTestTone(true);
+          } else if (e.key === '1') {
+            handleTestResponse('heard');
+          } else if (e.key === '2') {
+            handleTestResponse('not_heard');
+          } else if (e.key === '3') {
+            handleTestResponse('unsure');
+          }
+        });
+
+        // Results Export controls
+        $('#exportPngBtn').onclick = () => {
+          if (currentResultRecord) exportResultPNG(currentResultRecord);
+        };
+        $('#exportJsonBtn').onclick = () => {
+          if (currentResultRecord) {
+            exportRecordJSON(currentResultRecord, `AuriClef_${currentResultRecord.timestamp.slice(0, 10)}.json`);
+          }
+        };
+        $('#exportCsvBtn').onclick = () => {
+          if (currentResultRecord) {
+            exportRecordsCSV([currentResultRecord], `AuriClef_${currentResultRecord.timestamp.slice(0, 10)}.csv`);
+          }
+        };
+        $('#printPdfBtn').onclick = () => window.print();
+
+        // History controls
+        $('#compareSelectA').onchange = updateOverlayComparison;
+        $('#compareSelectB').onchange = updateOverlayComparison;
+        $('#trendFreqSelect').onchange = () => {
+          renderFreqTrendChart(loadRecords(), Number($('#trendFreqSelect').value));
+        };
+        $('#exportAllJsonBtn').onclick = () => {
+          const recs = loadRecords();
+          if (!recs.length) return showToast('目前沒有可匯出的紀錄');
+          exportRecordJSON(recs, `AuriClef_All_${new Date().toISOString().slice(0, 10)}.json`);
+        };
+        $('#exportAllCsvBtn').onclick = () => {
+          const recs = loadRecords();
+          if (!recs.length) return showToast('目前沒有可匯出的紀錄');
+          exportRecordsCSV(recs, `AuriClef_All_${new Date().toISOString().slice(0, 10)}.csv`);
+        };
+        $('#deleteAllRecordsBtn').onclick = () => {
+          const recs = loadRecords();
+          if (!recs.length) return showToast('目前沒有紀錄');
+          if (!confirm(`確定要刪除全部 ${recs.length} 筆測試紀錄嗎？此操作無法復原。`)) return;
+          saveRecords([]);
+          renderHistoryView();
+          showToast('已清除全部歷史紀錄');
+        };
+
+        // Free Frequency Studio init
+        const presetWrap = $('#studioFreqPresets');
+        presetWrap.innerHTML = STUDIO_PRESETS.map(
+          (f) => `<button type="button" class="preset-btn" data-freq="${f}">${f} Hz</button>`
+        ).join('');
+        presetWrap.querySelectorAll('.preset-btn').forEach((b) => {
+          b.onclick = () => {
+            studioFreq = Number(b.dataset.freq);
+            updateStudioUI();
+          };
+        });
+
+        $('#studioFreqSlider').oninput = (e) => {
+          studioFreq = sliderToFreq(Number(e.target.value));
+          updateStudioUI();
+        };
+        $('#studioLevelSlider').oninput = (e) => {
+          studioLevel = Number(e.target.value);
+          updateStudioUI();
+        };
+        $$('[data-studio-ch]').forEach((b) => {
+          b.onclick = () => {
+            studioChannel = b.dataset.studioCh;
+            updateStudioUI();
+          };
+        });
+
+        $('#studioPlayBtn').onclick = () => {
+          const dur = Number($('#studioDurationSelect').value) || 1.5;
+          stopStudioAnimation();
+          drawStudioWave(true);
+          audio.playTone({
+            freq: studioFreq,
+            level: studioLevel,
+            channel: studioChannel,
+            duration: dur,
+            onEnd: () => stopStudioAnimation()
+          });
+        };
+        $('#studioStopBtn').onclick = () => {
+          audio.stop();
+          stopStudioAnimation();
+        };
+
+        audio.onStateChange = (playing) => {
+          if (!playing && currentView === 'studio') stopStudioAnimation();
+        };
+
+        updateStudioUI();
+        updateHomeRecordCount();
+        validatePrepForm();
+        initPWAInstall();
+      }
+
+      /* ============================================================
+         13. PWA SERVICE WORKER & MOBILE INSTALL GUIDE
+         ============================================================ */
+      let deferredInstallPrompt = null;
+
+      function isRunningStandalone() {
+        return (
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function openInstallModal() {
+        const standalone = isRunningStandalone();
+        $('#installStandaloneStatus').style.display = standalone ? 'block' : 'none';
+        $('#nativeInstallWrap').style.display = !standalone && deferredInstallPrompt ? 'block' : 'none';
+        $('#installModal').classList.add('open');
+      }
+
+      function initPWAInstall() {
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if ($('#installModal').classList.contains('open') && !isRunningStandalone()) {
+            $('#nativeInstallWrap').style.display = 'block';
+          }
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          $('#nativeInstallWrap').style.display = 'none';
+          $('#installModal').classList.remove('open');
+          showToast('AuriClef 已成功安裝至主畫面！');
+        });
+
+        const openHandler = () => openInstallModal();
+        const topBtn = $('#topbarInstallBtn');
+        const heroBtn = $('#heroInstallBtn');
+        if (topBtn) topBtn.onclick = openHandler;
+        if (heroBtn) heroBtn.onclick = openHandler;
+
+        const closeModal = () => $('#installModal').classList.remove('open');
+        $('#closeInstallModalBtn').onclick = closeModal;
+        $('#dismissInstallModalBtn').onclick = closeModal;
+        $('#installModal').addEventListener('click', (e) => {
+          if (e.target === $('#installModal')) closeModal();
+        });
+
+        $('#triggerNativeInstallBtn').onclick = async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            $('#nativeInstallWrap').style.display = 'none';
+          }
+        };
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
