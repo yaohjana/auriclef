@@ -1,0 +1,38 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+new vm.Script(js);new vm.Script(fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8'));console.log('PASS JS syntax');
+const section=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)));
+const ctx=vm.createContext({MAX_TRIALS:18,MIN_LEVEL:1,MAX_LEVEL:7});
+vm.runInContext(section('function nextResponse(','function handleTestResponse('),ctx);
+const next=ctx.nextResponse, state=l=>({currentLevel:l,trialCount:0,responseCounts:{}});
+let x=state(3);assert.equal(next(x,'not_heard').status,undefined);next(x,'not_heard');assert.equal(x.currentLevel,4);next(x,'heard');assert.equal(next(x,'heard').status,'heard');
+x=state(7);next(x,'unsure');assert.equal(next(x,'unsure').status,'uncertain');
+x=state(7);next(x,'not_heard');assert.equal(next(x,'not_heard').status,'unheard');
+x=state(3);next(x,'heard');assert.equal(next(x,'not_heard').status,'uncertain');
+x=state(1);next(x,'heard');assert.equal(next(x,'heard').status,'heard');
+console.log('PASS adaptive algorithm: confirmation, uncertainty, ceiling, conflicts, minimum');
+const nodes={'#noRedFlags':{checked:false},'#channelVerifiedCheck':{checked:true},'#disclaimerAgreeCheck':{checked:true}};
+let flags=[],steps=[{checked:true}],verifiedEars=new Set(['L','R']);
+const c=vm.createContext({$:sel=>nodes[sel],$$:sel=>sel.includes('redFlag')?flags:steps,verifiedEars});
+vm.runInContext(section('function isTriageClear()','function resetVerification()'),c);
+assert.equal(c.prepReady(),false);nodes['#noRedFlags'].checked=true;assert.equal(c.prepReady(),true);flags=[{}];assert.equal(c.prepReady(),false);flags=[];verifiedEars.clear();assert.equal(c.prepReady(),false);console.log('PASS triage and stereo guard predicates');
+const a=vm.createContext({});
+vm.runInContext(section('function computeBandAverages(','function computeConsistencySummary(')+section('function checkComparability(','/* ============================================================\n         8.'),a);
+const heard=level=>({status:'heard',level});
+const rec={frequencies:[125,250,500],results:{L:{125:heard(2),250:heard(3),500:heard(4)},R:{125:{status:'unheard'},250:heard(5),500:heard(6)}},meta:{headphone:'未填寫',deviceVolume:'未填寫'}};
+const band=a.computeBandAverages(rec)[0];assert.equal(band.L,3.5);assert.equal(band.R,5.5);assert.equal(band.count,2);assert(a.checkComparability(rec,rec).length>=2);
+assert(a.checkComparability(rec,{...rec,algorithmVersion:'1.1',outputMaxLevel:7}).some(x=>x.includes('版本')));console.log('PASS paired averages, unknown conditions and version mismatches');
+const csv=vm.runInNewContext(section('function csvText(','function exportRecordsCSV(')+';csvText');assert.equal(csv('=1+1'),"'=1+1");assert.equal(csv('  @SUM(A1)'),"'  @SUM(A1)");assert.equal(csv('normal'),'normal');console.log('PASS CSV formula defense');
+(async()=>{
+const param=()=>({value:0,setValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v}});
+let nodesMade=[],now=0, toasts=[];
+const node=()=>({connect(){},disconnect(){},gain:param(),frequency:param(),start(){},stop(){},onended:null});
+class FakeContext{constructor(){this.state='suspended';this.currentTime=0;} async resume(){this.state='running';}createOscillator(){const n=node();nodesMade.push(n);return n;}createGain(){const n=node();nodesMade.push(n);return n;}createChannelMerger(){return node();}}
+const env=vm.createContext({window:{AudioContext:FakeContext},performance:{now:()=>now},MAX_LEVEL:7,LEVEL_TABLE:Object.fromEntries(Array.from({length:7},(_,i)=>[i+1,{amp:10**((-57+5*i)/20)}])),showToast:v=>toasts.push(v),isTriageClear:()=>true,environmentReady:()=>true,$:()=>({checked:true}),currentView:'test',channelVerified:()=>true,document:{hidden:false},setTimeout,clearTimeout});
+const Engine=vm.runInContext(section('class AudioEngine {','const audio = new AudioEngine();')+';AudioEngine',env);
+const engine=new Engine();let ends=0;assert(await engine.playTone({freq:250,level:99,channel:'R',onEnd:()=>ends++}));assert.equal(engine.state,'playing');assert.equal(nodesMade[2].gain.value,0);assert.equal(nodesMade[3].gain.value,1);assert.equal(await engine.playTone({freq:250,level:7}),false);
+engine.ctx.currentTime=2;nodesMade[0].onended();assert.equal(ends,1);assert.equal(engine.state,'completed');
+now=1000;assert(await engine.playTone({freq:250,level:3,onEnd:()=>ends++}));const callback=nodesMade[4].onended;engine.stop();callback();assert.equal(ends,1);assert.equal(engine.state,'interrupted');
+now=2000;engine.ctx.state='suspended';engine.ctx.resume=async()=>{throw Error('blocked')};assert.equal(await engine.playTone({freq:250,level:3,onEnd:()=>ends++}),false);assert.equal(ends,1);assert.equal(engine.state,'error');console.log('PASS mocked audio lifecycle: resume, channel gains, overlap, stale callback, rejected resume (not acoustic validation)');
+})().catch(e=>{console.error(e);process.exitCode=1;});

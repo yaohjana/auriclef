@@ -1,0 +1,48 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const pure=js.slice(js.indexOf('function nextResponse('),js.indexOf('function handleTestResponse('));
+const next=vm.runInNewContext(pure+';nextResponse',{MAX_TRIALS:18,MIN_LEVEL:1,MAX_LEVEL:7});
+const state=l=>({currentLevel:l,trialCount:0,responseCounts:{}});
+let st=state(3);assert.equal(next(st,'not_heard').status,undefined);assert.equal(st.currentLevel,3);next(st,'not_heard');assert.equal(st.currentLevel,4);next(st,'heard');assert.equal(next(st,'heard').status,'heard');
+st=state(7);next(st,'unsure');assert.equal(next(st,'unsure').status,'uncertain');
+st=state(7);next(st,'not_heard');assert.equal(next(st,'not_heard').status,'unheard');
+st=state(3);next(st,'heard');assert.equal(next(st,'not_heard').status,'uncertain');
+console.log('PASS algorithm: repeated confirmation, ceiling, uncertainty, contradiction');
+const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file===root)file=path.join(root,'index.html');if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}fs.readFile(file,(e,b)=>{if(e){res.writeHead(404).end();return;}res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.json')?'application/json':file.endsWith('.svg')?'image/svg+xml':'image/png');res.end(b);});});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:['--no-sandbox','--mute-audio']});
+try{
+const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});
+const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(()=>{Math.random=()=>.1;});
+await page.goto(url);
+await page.locator('#acceptFirstVisitBtn').click();
+const view=id=>page.locator('#view-'+id);
+const prep=async()=>{await page.locator('#noRedFlags').check();for(const c of await page.locator('.prep-step-check').all())await c.check();await page.locator('#disclaimerAgreeCheck').check();};
+await page.locator('[data-start-mode="quick"]').first().click();
+await page.locator('#redFlagChecks input').first().check();for(const c of await page.locator('.prep-step-check').all())await c.check();await page.locator('#disclaimerAgreeCheck').check();
+assert(await page.locator('#beginTestBtn').isDisabled());assert(await page.locator('#verifyLeftBtn').isDisabled());
+assert(await page.locator('#urgentMedicalAdvice').isVisible());console.log('PASS red-flag gating');
+await page.locator('#redFlagChecks input').first().uncheck();await prep();assert(await page.locator('#channelVerifiedCheck').isDisabled());assert(await page.locator('#beginTestBtn').isDisabled());
+await page.locator('#verifyLeftBtn').click();await page.locator('[data-verify-answer="L"]').waitFor();await page.waitForFunction(()=>!document.querySelector('[data-verify-answer="L"]').disabled);await page.locator('[data-verify-answer="L"]').click();
+await page.waitForTimeout(550);await page.locator('#verifyLeftBtn').click();await page.waitForFunction(()=>!document.querySelector('[data-verify-answer="R"]').disabled);await page.locator('[data-verify-answer="R"]').click();assert(await page.locator('#beginTestBtn').isEnabled());console.log('PASS stereo verification and prep');
+await page.locator('#beginTestBtn').click();assert(await view('test').isVisible());
+await page.waitForTimeout(550);await page.locator('#playToneBtn').click();await page.waitForFunction(()=>!document.querySelector('#respHeardBtn').disabled);
+await page.locator('#respHeardBtn').click();assert(await page.locator('#respHeardBtn').isDisabled()); assert.match(await page.locator('#testLevelVal').innerText(),/3 \/ 7/);
+await page.waitForTimeout(550);await page.locator('#playToneBtn').click();await page.locator('#stopToneBtn').click();await page.waitForTimeout(1700);assert(await page.locator('#respHeardBtn').isDisabled());console.log('PASS trial completion and interruption');
+await page.locator('#endTestBtn').click();await page.getByRole('button',{name:'儲存目前進度並查看結果'}).click();assert(await view('results').isVisible());
+assert.match(await page.locator('#resultMetaSummary').innerText(),/未完成/);
+const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('auriclef_records_v1')));assert.equal(stored[0].schemaVersion,2);assert.equal(stored[0].completionStatus,'partial');
+const dl=page.waitForEvent('download');await page.locator('#exportCsvBtn').click();assert.match((await dl).suggestedFilename(),/\.csv$/);console.log('PASS partial result, local history, CSV download');
+for(const width of [320,375,390,430,768,1024,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);}
+console.log('PASS result viewport overflow 320–1440');
+await page.locator('#brandHomeBtn').click();
+for(const width of [320,375,390,430,768,1024,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'home overflow '+width);}
+console.log('PASS home viewport overflow 320–1440');
+await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await context.setOffline(true);await page.reload();assert(await view('home').isVisible());console.log('PASS service-worker offline reload');
+assert.deepEqual(errors,[]);console.log('PASS no page errors');
+}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});

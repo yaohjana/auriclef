@@ -1217,7 +1217,10 @@
         background: #f1f5f9 !important;
       }
     }
-  </style>
+  @media(max-width:600px){button.btn,.preset-btn,.icon-btn,.mobile-nav-btn{min-height:44px;} .mobile-nav{padding-bottom:env(safe-area-inset-bottom,0px);} main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));} .chart-wrap{overflow-x:auto;} }
+        :focus-visible{outline:3px solid #22a5a5;outline-offset:3px;}
+        [hidden]{display:none!important;}
+      </style>
 </head>
 <body>
   <!-- Top Bar -->
@@ -1276,7 +1279,7 @@
         <div class="hero-content">
           <div>
             <div class="hero-badge">
-              <span>僅供教育與研究性質</span> · <span>離線運作</span> · <span>有異常請儘速求助醫師</span>
+              <span>僅供教育與研究性質</span> · <span>支援離線（需成功快取）</span> · <span>有異常請儘速求助醫師</span>
             </div>
             <h1 id="homeHeading">AuriClef</h1>
             <p class="hero-subtitle">了解你的聽覺變化</p>
@@ -1345,7 +1348,7 @@
           <div>
             <div class="feature-icon teal">🎛️</div>
             <h3 style="margin-top:12px;">自由頻率測試</h3>
-            <p>手動調整頻率、左/右/雙耳聲道與相對輸出等級，搭配即時正弦波示意（具安全上限）。</p>
+            <p>手動調整頻率、左/右/雙耳聲道與相對輸出等級，搭配即時正弦波示意（具數位輸出限制）。</p>
           </div>
           <div class="feature-meta"><span>63–8000 Hz 自由探索</span><span>開啟 →</span></div>
         </button>
@@ -1389,7 +1392,7 @@
           <!-- Red-flag Triage FIRST -->
           <div class="alert alert-danger" style="margin-bottom: 18px;">
             <div class="alert-title">🩺 第一步：急性症狀篩查（請優先確認）</div>
-            <p style="margin: 0 0 10px;">您目前是否有以下任何狀況？（若有任何一項，請先勾選以查看醫療建議）</p>
+            <p style="margin: 0 0 10px;">您目前是否有以下任何狀況？（請勾選適用項目，或明確確認沒有上述症狀）</p>
             <div class="chip-group" id="redFlagChecks">
               <label class="chip-check"><input type="checkbox" value="突然發生的單側聽力下降" /> 突然發生的單側聽力下降</label>
               <label class="chip-check"><input type="checkbox" value="聽力短時間內快速惡化" /> 聽力短時間內快速惡化</label>
@@ -1397,14 +1400,16 @@
               <label class="chip-check"><input type="checkbox" value="耳悶合併明顯聽覺差異" /> 耳悶合併明顯聽覺差異</label>
               <label class="chip-check"><input type="checkbox" value="嚴重眩暈" /> 嚴重眩暈</label>
             </div>
-            <div id="urgentMedicalAdvice" style="display:none; margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--bg-elevated); border: 2px solid var(--danger);">
+            <label class="check-item" style="margin-top:12px"><input type="checkbox" id="noRedFlags" /> 我目前沒有上述任何急性症狀</label>
+            <div role="alert" id="urgentMedicalAdvice" style="display:none; margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--bg-elevated); border: 2px solid var(--danger);">
               <strong style="color: var(--danger); font-size: 1rem;">🚨 建議您立即前往耳鼻喉科就醫</strong>
               <p style="margin: 6px 0 0; font-size: 0.9rem;">
-                您勾選的症狀屬於需要專業醫師評估的警訊，請立即前往耳鼻喉科接受正式純音聽力檢查與醫療評估。
+                您勾選的症狀需要立即接受專業評估。已停止並阻擋本次音訊測試；請勿等待自我測試。
               </p>
             </div>
           </div>
 
+          <p id="prepStatus" role="status" aria-live="polite"></p>
           <!-- Mode Selector -->
           <h3 style="margin: 0 0 10px; font-size: 1rem;">選擇測試模式</h3>
           <div class="grid-3" style="margin-bottom: 14px;" id="prepModeGrid">
@@ -1439,19 +1444,33 @@
             <label class="check-item"><input type="checkbox" class="prep-step-check" /> <span><strong>5. 調整裝置音量：</strong>將裝置音量設定在「低且舒適」的固定位置（建議記下音量百分比，供日後比對）。</span></label>
           </div>
 
+          <!-- Step 7: Disclaimer Consent -->
+          <div class="alert alert-info" style="margin-bottom: 16px;">
+            <div class="alert-title">6. 安全資訊與免責聲明確認</div>
+            <p style="margin: 0 0 10px; font-size: 0.88rem;">
+              <strong>本工具僅供教育、研究與一般聽覺自我觀察及相對比較性質</strong>，不屬於經臨床驗證的聽力診斷儀器，不可取代醫師診斷或正式聽力檢查。結果不能換算為 dB HL 或 dB SPL。<strong>若察覺任何聽覺異常、不適或症狀，請儘速求助醫師。</strong>測試時請保持低且舒適音量，若出現不適、疼痛或耳鳴加重，請立即停止。
+            </p>
+            <label class="check-item" style="background: var(--bg-elevated);">
+              <input type="checkbox" id="disclaimerAgreeCheck" />
+              <span>我已閱讀並同意上述安全資訊與免責聲明，了解本工具僅供教育與研究性質、非醫療診斷儀器，有異常將儘速求助醫師。</span>
+            </label>
+          </div>
+
           <!-- Step 6: Stereo Channel Verification -->
           <div class="card" style="background: var(--bg-subtle); margin-bottom: 18px;">
-            <h3 style="margin: 0 0 6px; font-size: 1rem;">6. 左右聲道確認測試</h3>
+            <h3 style="margin: 0 0 6px; font-size: 1rem;">7. 左右聲道確認測試</h3>
             <p class="card-subtitle" style="margin-bottom: 12px;">
-              點擊下方按鈕播放溫和的 1000 Hz 確認音（相對等級 4 / -42 dBFS），確認聲音僅從對應的單側耳機傳出且音量舒適。
+              以低數位振幅播放 1000 Hz 確認音，回答聲音來自哪一側。若聽不到或不舒適，請停止，不要提高系統音量。
             </p>
             <div class="inline-actions verify-btn-row" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 12px;">
-              <button type="button" class="btn btn-left" id="verifyLeftBtn">✕ 播放左耳 (L)</button>
-              <button type="button" class="btn btn-right" id="verifyRightBtn">○ 播放右耳 (R)</button>
+              <button type="button" class="btn btn-primary" id="verifyLeftBtn">播放隨機確認音</button>
               <button type="button" class="btn btn-outline" id="verifyStopBtn">■ 停止</button>
             </div>
+            <div class="inline-actions" id="verifyAnswers" style="display:flex;flex-wrap:wrap;gap:8px">
+              <button type="button" class="btn btn-left" data-verify-answer="L" disabled>左耳</button><button type="button" class="btn btn-right" data-verify-answer="R" disabled>右耳</button><button type="button" class="btn btn-outline" data-verify-answer="B" disabled>雙耳 / 不確定</button></div>
+            <p id="verifyStatus" role="status" aria-live="polite">請先完成症狀與環境確認。</p>
             <label class="check-item" style="background: var(--bg-elevated);">
-              <input type="checkbox" id="channelVerifiedCheck" />
+              <input type="checkbox" id="channelVerifiedCheck" disabled />
               <span>我已完成左右聲道測試，確認左耳與右耳方向正確，且目前音量溫和舒適。</span>
             </label>
           </div>
@@ -1500,20 +1519,9 @@
             </details>
           </div>
 
-          <!-- Step 7: Disclaimer Consent -->
-          <div class="alert alert-info" style="margin-bottom: 16px;">
-            <div class="alert-title">7. 安全資訊與免責聲明確認</div>
-            <p style="margin: 0 0 10px; font-size: 0.88rem;">
-              <strong>本工具僅供教育、研究與一般聽覺自我觀察及相對比較性質</strong>，不屬於經臨床驗證的聽力診斷儀器，不可取代醫師診斷或正式聽力檢查。結果不能換算為 dB HL 或 dB SPL。<strong>若察覺任何聽覺異常、不適或症狀，請儘速求助醫師。</strong>測試時請保持低且舒適音量，若出現不適、疼痛或耳鳴加重，請立即停止。
-            </p>
-            <label class="check-item" style="background: var(--bg-elevated);">
-              <input type="checkbox" id="disclaimerAgreeCheck" />
-              <span>我已閱讀並同意上述安全資訊與免責聲明，了解本工具僅供教育與研究性質、非醫療診斷儀器，有異常將儘速求助醫師。</span>
-            </label>
-          </div>
-
           <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content: flex-end;">
-            <button type="button" class="btn btn-outline" id="quickCheckAllBtn">一鍵勾選環境步驟 (1–5)</button>
+            <button type="button" class="btn btn-outline" id="quickCheckAllBtn">逐項確認上方環境條件</button>
+            <label class="check-item"><input type="checkbox" id="noSaveCheck"> 本次不儲存至歷史紀錄</label>
             <button type="button" class="btn btn-accent btn-lg" id="beginTestBtn" disabled>開始聽覺篩檢 →</button>
           </div>
         </div>
@@ -1556,7 +1564,7 @@
             </div>
             <div class="readout-box">
               <div class="readout-label">相對輸出等級</div>
-              <div class="readout-value" id="testLevelVal">等級 3 / 10</div>
+              <div class="readout-value" id="testLevelVal">等級 3 / 7</div>
               <div class="readout-sub" id="testDbfsVal">-47.0 dBFS (0.45%)</div>
             </div>
             <div class="readout-box">
@@ -1592,7 +1600,7 @@
           </div>
 
           <p style="margin: 16px 0 0; font-size: 0.82rem; color: var(--text-muted); text-align: center;">
-            提示：測試過程包含重複確認與隨機無聲試次以減少猜測。若到達等級 10（-12 dBFS 保守數位上限）仍未聽見，系統將記錄為「未聽見」，不會繼續提高輸出。
+            提示：測試過程包含重複確認與隨機無聲試次以減少猜測。每頻率試次有限；若到達等級 7（-27 dBFS 數位上限）仍未聽見，系統將記錄為「未聽見」，不會繼續提高輸出。
           </p>
         </div>
       </div>
@@ -1612,7 +1620,7 @@
               <p class="card-subtitle" id="resultMetaSummary">—</p>
             </div>
             <div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" class="btn btn-outline btn-sm" id="exportPngBtn">匯出 PNG</button>
+              <button type="button" class="btn btn-outline btn-sm" id="copyVisitBtn">就醫摘要（複製）</button><button type="button" class="btn btn-outline btn-sm" id="exportMinimizedBtn">去識別 JSON</button><button type="button" class="btn btn-outline btn-sm" id="exportPngBtn">匯出 PNG</button>
               <button type="button" class="btn btn-outline btn-sm" id="exportJsonBtn">匯出 JSON</button>
               <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">匯出 CSV</button>
               <button type="button" class="btn btn-primary btn-sm" id="printPdfBtn">列印 / 儲存 PDF</button>
@@ -1634,10 +1642,10 @@
             <span class="legend-item" style="color: var(--left-ear);">✕ 左耳（可辨識最低相對輸出）</span>
             <span class="legend-item" style="color: var(--right-ear);">○ 右耳（可辨識最低相對輸出）</span>
             <span class="legend-item">✕↓ / ○↓ 達數位上限仍未聽見（非臨床閾值）</span>
-            <span class="legend-item">空白點：未完成（不補值）</span>
+            <span class="legend-item">空白點：未完成、不確定或無效（不補值）</span>
           </div>
           <p style="margin: 8px 0 0; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
-            說明：Y 軸為數位相對輸出等級（等級 1 = -57 dBFS 較弱；等級 10 = -12 dBFS 保守上限），僅反映在本次裝置與耳機條件下的相對差異，不等於 dB HL 或 dB SPL。
+            說明：Y 軸為數位相對輸出等級（等級 1 = -57 dBFS 較弱；v1.0 上限 L10 = -12 dBFS；v1.1 上限 L7 = -27 dBFS），僅反映在本次裝置與耳機條件下的相對差異，不等於 dB HL 或 dB SPL。
           </p>
         </div>
 
@@ -1661,7 +1669,7 @@
           <div class="stat-card">
             <div class="stat-label">未聽見項目數</div>
             <div class="stat-value" id="kpiUnheard">—</div>
-            <div class="stat-note">達等級 10 (-12 dBFS) 未聽見</div>
+            <div class="stat-note">達該次版本數位上限未聽見</div>
           </div>
         </div>
 
@@ -1716,15 +1724,15 @@
           <div class="card-header">
             <div>
               <h2 class="card-title" id="studioHeading">自由頻率測試工具</h2>
-              <p class="card-subtitle">獨立控制頻率、聲道與相對數位輸出，附即時正弦波示意（具安全上限與播放時間限制）。</p>
+              <p class="card-subtitle">獨立控制頻率、聲道與相對數位輸出，附即時正弦波示意（具數位輸出限制與播放時間限制）。</p>
             </div>
             <button class="btn btn-outline btn-sm" data-nav="home">返回首頁</button>
           </div>
 
           <div class="alert alert-warn" style="margin-bottom: 16px;">
-            <div class="alert-title">🔊 安全播放限制</div>
+            <div class="alert-title">🔊 數位播放限制</div>
             <div>
-              本工具最高限制於相對輸出等級 10（-12.0 dBFS / 25.1% 數位振幅）且單次播放最長 2.0 秒，不提供無限制連續播放。數位上限不代表實際聲壓安全上限，請保持裝置低音量。
+              本工具最高限制於相對輸出等級 7（-27.0 dBFS / 4.47% 數位振幅）且單次播放最長 2.0 秒，不提供無限制連續播放。數位上限不代表實際聲壓安全上限，請保持裝置低音量。
             </div>
           </div>
 
@@ -1758,12 +1766,12 @@
             <div class="stack">
               <div class="field">
                 <label for="studioLevelSlider">
-                  相對輸出等級：<span id="studioLevelDisplay" style="font-family:var(--mono); color:var(--accent);">等級 3 / 10 (-47.0 dBFS · 0.45%)</span>
+                  相對輸出等級：<span id="studioLevelDisplay" style="font-family:var(--mono); color:var(--accent);">等級 3 / 7 (-47.0 dBFS · 0.45%)</span>
                 </label>
-                <input type="range" id="studioLevelSlider" min="1" max="10" step="1" value="3" aria-label="相對輸出等級" />
+                <input type="range" id="studioLevelSlider" min="1" max="7" step="1" value="3" aria-label="相對輸出等級" />
                 <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--text-muted);">
                   <span>等級 1 (-57 dBFS)</span>
-                  <span>等級 10 (-12 dBFS 保守上限)</span>
+                  <span>等級 7 (-27 dBFS 數位上限)</span>
                 </div>
               </div>
 
@@ -1793,11 +1801,11 @@
           <div class="card-header">
             <div>
               <h2 class="card-title" id="historyHeading">歷史紀錄與趨勢分析</h2>
-              <p class="card-subtitle">所有紀錄皆儲存於您的瀏覽器本機（LocalStorage），不會上傳至任何伺服器。</p>
+              <p class="card-subtitle">健康紀錄存放在瀏覽器本機，不由程式上傳。清除瀏覽器資料可能遺失紀錄，共用裝置上的其他使用者可能讀取；請定期匯出備份。一般網站載入仍會發出網路請求。</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" id="exportAllJsonBtn">匯出全部 JSON</button>
-              <button type="button" class="btn btn-outline btn-sm" id="exportAllCsvBtn">匯出全部 CSV</button>
+              <label class="btn btn-outline btn-sm">還原基本紀錄 JSON<input type="file" id="restoreInput" accept=".json,application/json" style="max-width:150px" /></label><button type="button" class="btn btn-outline btn-sm" id="exportAllCsvBtn">匯出全部 CSV</button>
               <button type="button" class="btn btn-danger-outline btn-sm" id="deleteAllRecordsBtn">刪除全部紀錄</button>
             </div>
           </div>
@@ -1877,7 +1885,7 @@
             <div>
               <h3 style="margin:0 0 6px;">2. AuriClef 的相對輸出等級與 dBFS 定義</h3>
               <p style="margin:0 0 8px; color:var(--text-secondary);">
-                本系統使用「相對輸出等級（等級 1 至 等級 10）」並同時標示數位振幅百分比與 <code>dBFS</code>（Decibels relative to Full Scale，定義為 <code>20 × log10(數位正弦波峰值振幅 / 1.0)</code>）。等級 1 為 -57.0 dBFS（0.14%），每升一級增加 5.0 dB，至保守數位上限等級 10 為 -12.0 dBFS（25.12%）。<strong>dBFS 僅表示數位訊號強度，不等於人耳聽力閾值。</strong>
+                本系統使用「相對輸出等級（v1.1 等級 1 至 7；舊紀錄 1 至 10）」並同時標示數位振幅百分比與 <code>dBFS</code>（Decibels relative to Full Scale，定義為 <code>20 × log10(數位正弦波峰值振幅 / 1.0)</code>）。等級 1 為 -57.0 dBFS（0.14%），每升一級增加 5.0 dB，v1.1 上限等級 7 為 -27.0 dBFS（4.47%）；舊版紀錄仍以原始等級顯示。數位上限並非聲壓安全保證。<strong>dBFS 僅表示數位訊號強度，不等於人耳聽力閾值。</strong>
               </p>
             </div>
             <div>
@@ -1950,7 +1958,7 @@
     <!-- Persistent Educational & Medical Notice Footer -->
     <footer style="margin-top: 28px; padding: 16px 18px; border-top: 1px solid var(--border); text-align: center; font-size: 0.84rem; color: var(--text-secondary);">
       <div><strong>聲明：</strong>AuriClef 僅供教育、研究與一般聽覺自我觀察性質，非臨床醫療診斷儀器；<strong>若有任何聽覺異常或不適，請儘速求助專業醫師</strong>。</div>
-      <div style="margin-top: 6px; font-size: 0.72rem; color: var(--text-muted); opacity: 0.68; letter-spacing: 0.02em;">Developed by Dennis.Z 2026 v1.0</div>
+      <div style="margin-top: 6px; font-size: 0.72rem; color: var(--text-muted); opacity: 0.68; letter-spacing: 0.02em;">Developed by Dennis.Z 2026 v1.1</div>
     </footer>
   </main>
 
@@ -2091,9 +2099,12 @@
       // Level 10 = -12 dBFS (25.119% peak amplitude) — conservative ceiling
       // Formula: dBFS = -62 + level * 5, amp = 10^(dBFS / 20)
       const MIN_LEVEL = 1;
-      const MAX_LEVEL = 10;
+      const MAX_LEVEL = 7;
+      const LEGACY_MAX_LEVEL = 10;
+      const MAX_TRIALS = 18;
+      const ENGINE_VERSION = "1.1";
       const LEVEL_TABLE = {};
-      for (let lvl = MIN_LEVEL; lvl <= MAX_LEVEL; lvl++) {
+      for (let lvl = MIN_LEVEL; lvl <= LEGACY_MAX_LEVEL; lvl++) {
         const dbfs = -62 + lvl * 5;
         const amp = Math.pow(10, dbfs / 20);
         LEVEL_TABLE[lvl] = {
@@ -2111,131 +2122,78 @@
          ============================================================ */
       class AudioEngine {
         constructor() {
-          this.ctx = null;
-          this.activeNodes = null;
-          this.stopTimer = null;
-          this.isPlaying = false;
-          this.onStateChange = null;
+          this.ctx = null; this.activeNodes = null; this.isPlaying = false;
+          this.state = 'idle'; this.sequence = 0; this.onStateChange = null;
+          this.lastEnd = -Infinity; this.totalSeconds = 0; this.stopTimer = null;
         }
-
-        ensureContext() {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) throw new Error('此瀏覽器不支援 Web Audio API');
-            this.ctx = new AudioCtx();
+        async ensureContext() {
+          if (!this.ctx || this.ctx.state === 'closed') {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) throw Error('瀏覽器不支援音訊');
+            this.ctx = new Ctx();
+            this.ctx.onstatechange = () => {
+              if (this.state === 'playing' && this.ctx.state !== 'running') this.stop();
+            };
           }
-          if (this.ctx.state === 'suspended') {
-            this.ctx.resume();
+          if (this.ctx.state !== 'running') {
+            let timer;
+            try {
+              await Promise.race([this.ctx.resume(), new Promise((_,reject) => {timer=setTimeout(()=>reject(Error('音訊初始化逾時')),4000);})]);
+            } finally { clearTimeout(timer); }
           }
+          if (this.ctx.state !== 'running') throw Error('音訊未啟動');
           return this.ctx;
         }
-
-        /**
-         * Play a pure sine tone with smooth envelope and strict channel routing.
-         * @param {Object} opts
-         * @param {number} opts.freq - Frequency in Hz (63..8000)
-         * @param {number} opts.level - Relative output level (1..10)
-         * @param {'L'|'R'|'B'} opts.channel - Left, Right, or Both
-         * @param {number} opts.duration - Duration in seconds (clamped 0.5..2.0)
-         * @param {boolean} opts.silent - If true, runs timing/UI without audible output (catch trial)
-         * @param {Function} opts.onEnd - Callback when playback finishes naturally
-         */
-        playTone({ freq, level, channel = 'L', duration = 1.5, silent = false, onEnd = null }) {
-          // Never allow overlapping tones
-          this.stop(true);
-
-          const clampedDur = Math.max(0.5, Math.min(2.0, Number(duration) || 1.5));
-          const clampedLevel = Math.max(MIN_LEVEL, Math.min(MAX_LEVEL, Math.round(level)));
-          const clampedFreq = Math.max(50, Math.min(8000, Number(freq) || 1000));
-          const targetAmp = silent ? 0 : LEVEL_TABLE[clampedLevel].amp;
-
-          this.isPlaying = true;
-          if (this.onStateChange) this.onStateChange(true);
-
-          if (!silent) {
-            const ctx = this.ensureContext();
-            const now = ctx.currentTime;
-            const fadeIn = 0.035;
-            const fadeOut = 0.045;
-
-            const osc = ctx.createOscillator();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(clampedFreq, now);
-
-            const masterGain = ctx.createGain();
-            masterGain.gain.setValueAtTime(0.00001, now);
-            masterGain.gain.linearRampToValueAtTime(targetAmp, now + fadeIn);
-            masterGain.gain.setValueAtTime(targetAmp, Math.max(now + fadeIn, now + clampedDur - fadeOut));
-            masterGain.gain.linearRampToValueAtTime(0.00001, now + clampedDur);
-
-            const leftGain = ctx.createGain();
-            const rightGain = ctx.createGain();
-            leftGain.gain.setValueAtTime(channel === 'L' || channel === 'B' ? 1 : 0, now);
-            rightGain.gain.setValueAtTime(channel === 'R' || channel === 'B' ? 1 : 0, now);
-
-            const merger = ctx.createChannelMerger(2);
-
-            osc.connect(masterGain);
-            masterGain.connect(leftGain);
-            masterGain.connect(rightGain);
-            leftGain.connect(merger, 0, 0);
-            rightGain.connect(merger, 0, 1);
-            merger.connect(ctx.destination);
-
-            osc.start(now);
-            osc.stop(now + clampedDur + 0.02);
-
-            this.activeNodes = { osc, masterGain, leftGain, rightGain, merger };
+        async playTone({freq,level,channel='L',duration=1.5,silent=false,onEnd=null,onError=null}) {
+          if (this.isPlaying || performance.now()-this.lastEnd < 500) { showToast('請稍候再播放'); return false; }
+          if (!isTriageClear() || !environmentReady() || !$('#disclaimerAgreeCheck').checked) { showToast('請先完成安全確認'); return false; }
+          if (currentView !== 'prep' && !channelVerified()) { showToast('請先完成聲道確認'); return false; }
+          const dur = Math.max(.5,Math.min(2,Number(duration)||1.5));
+          if (this.totalSeconds+dur > 240) { showToast('已達本次累積播放限制，請停止並休息'); return false; }
+          const token=++this.sequence;
+          this.isPlaying=true; this.state='initializing';
+          this.onStateChange?.(true);
+          try {
+            const ctx=await this.ensureContext();
+            if (token!==this.sequence) return false;
+            if (!isTriageClear() || document.hidden) throw Error('播放已中止');
+            const f=Math.max(63,Math.min(8000,Number(freq)||1000));
+            const lvl=Math.max(1,Math.min(MAX_LEVEL,Math.round(Number(level)||1)));
+            const amp=silent?0:LEVEL_TABLE[lvl].amp;
+            const osc=ctx.createOscillator(), gain=ctx.createGain(), l=ctx.createGain(), r=ctx.createGain(), merger=ctx.createChannelMerger(2);
+            const now=ctx.currentTime, end=now+dur;
+            osc.type='sine';osc.frequency.setValueAtTime(f,now);
+            gain.gain.setValueAtTime(0,now); gain.gain.linearRampToValueAtTime(amp,now+.035);
+            gain.gain.setValueAtTime(amp,end-.045);gain.gain.linearRampToValueAtTime(0,end);
+            l.gain.value=channel==='L'||channel==='B'?1:0;
+            r.gain.value=channel==='R'||channel==='B'?1:0;
+            osc.connect(gain);gain.connect(l);gain.connect(r);l.connect(merger,0,0);r.connect(merger,0,1);merger.connect(ctx.destination);
+            this.activeNodes={osc,gain,l,r,merger};this.state='playing';this.totalSeconds+=dur;
+            osc.onended=()=>{
+              if(token!==this.sequence)return;
+              const valid=ctx.state==='running' && ctx.currentTime>=end-.025 && !document.hidden;
+              this.cleanupNodes();this.isPlaying=false;this.lastEnd=performance.now();
+              this.state=valid?'completed':'interrupted';this.onStateChange?.(false);
+              if(valid)onEnd?.();else onError?.('音訊中斷');
+            };
+            osc.start(now);osc.stop(end);
+            return true;
+          } catch(e) {
+            if(token!==this.sequence)return false;
+            this.stop();this.state='error';showToast('音訊未完成，請檢查裝置後重試');onError?.(String(e));return false;
           }
-
-          this.stopTimer = setTimeout(() => {
-            this.stopTimer = null;
-            this.cleanupNodes();
-            this.isPlaying = false;
-            if (this.onStateChange) this.onStateChange(false);
-            if (typeof onEnd === 'function') onEnd();
-          }, clampedDur * 1000 + 30);
         }
-
         cleanupNodes() {
-          if (!this.activeNodes) return;
-          const { osc, masterGain, leftGain, rightGain, merger } = this.activeNodes;
-          try { osc.disconnect(); } catch (_) {}
-          try { masterGain.disconnect(); } catch (_) {}
-          try { leftGain.disconnect(); } catch (_) {}
-          try { rightGain.disconnect(); } catch (_) {}
-          try { merger.disconnect(); } catch (_) {}
-          this.activeNodes = null;
+          if(!this.activeNodes)return;
+          for(const n of Object.values(this.activeNodes)){try{n.disconnect()}catch(_){}}
+          this.activeNodes=null;
         }
-
-        stop(silentInternal = false) {
-          if (this.stopTimer) {
-            clearTimeout(this.stopTimer);
-            this.stopTimer = null;
-          }
-          if (this.activeNodes && this.ctx) {
-            const now = this.ctx.currentTime;
-            try {
-              this.activeNodes.masterGain.gain.cancelScheduledValues(now);
-              this.activeNodes.masterGain.gain.setValueAtTime(
-                Math.max(0.00001, this.activeNodes.masterGain.gain.value),
-                now
-              );
-              this.activeNodes.masterGain.gain.linearRampToValueAtTime(0.00001, now + 0.015);
-              this.activeNodes.osc.stop(now + 0.02);
-            } catch (_) {}
-            const nodes = this.activeNodes;
-            this.activeNodes = null;
-            setTimeout(() => {
-              try { nodes.osc.disconnect(); } catch (_) {}
-              try { nodes.merger.disconnect(); } catch (_) {}
-            }, 30);
-          }
-          const wasPlaying = this.isPlaying;
-          this.isPlaying = false;
-          if (!silentInternal && wasPlaying && this.onStateChange) {
-            this.onStateChange(false);
-          }
+        stop() {
+          ++this.sequence;
+          const wasPlaying=this.isPlaying;
+          if(this.activeNodes){try{this.activeNodes.osc.onended=null;this.activeNodes.osc.stop()}catch(_){}this.cleanupNodes();}
+          this.isPlaying=false;
+          if(wasPlaying){this.state='interrupted';this.lastEnd=performance.now();this.onStateChange?.(false);}
         }
       }
 
@@ -2245,9 +2203,9 @@
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) audio.stop();
       });
-      window.addEventListener('blur', () => {
-        audio.stop();
-      });
+      window.addEventListener('blur', () => { audio.stop(); });
+      window.addEventListener('pagehide', () => audio.stop());
+      navigator.mediaDevices?.addEventListener?.('devicechange', () => { audio.stop(); resetVerification(); if(currentView==='test'&&session){openPauseModal(true);}else if(currentView==='studio') navigate('prep'); showToast('音訊裝置變更，請重新確認'); });
 
       /* ============================================================
          3. STORAGE & SETTINGS
@@ -2265,8 +2223,8 @@
       function saveRecords(records) {
         try {
           localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
-        } catch (_) {}
-        updateHomeRecordCount();
+        } catch (_) { showToast('未能儲存紀錄，請匯出備份'); return false; }
+        updateHomeRecordCount();return true;
       }
 
       function loadSettings() {
@@ -2331,7 +2289,13 @@
         return `${os} · ${browser}`;
       }
 
+      let prepTarget='test', studioAuthorized=false;
       function navigate(viewId) {
+        if(currentView==='test' && session && viewId!=='test' && viewId!=='results'){openPauseModal(true);return;}
+        if(viewId==='studio' && (!studioAuthorized||!prepReady())){prepTarget='studio';viewId='prep';}
+        if(viewId!=='studio')studioAuthorized=false;
+        if(viewId==='prep' && currentView!=='prep'){ $('#noRedFlags').checked=false;$$('#redFlagChecks input').forEach(c=>c.checked=false);resetVerification();$('#urgentMedicalAdvice').style.display='none';}
+        if(viewId==='test' && !prepReady())viewId='prep';
         // Always stop sound on view transition
         audio.stop();
         if (currentView === 'studio') stopStudioAnimation();
@@ -2342,6 +2306,7 @@
         $$('.mobile-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === viewId));
 
         if (viewId === 'history') renderHistoryView();
+        if(viewId==='prep')validatePrepForm();
         if (viewId === 'studio') drawStudioWave(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -2410,16 +2375,52 @@
         $('#lowFreqWarning').style.display = modeId === 'low' ? 'block' : 'none';
       }
 
-      function validatePrepForm() {
-        const stepsChecked = $$('.prep-step-check').every((cb) => cb.checked);
-        const channelOk = $('#channelVerifiedCheck').checked;
-        const disclaimerOk = $('#disclaimerAgreeCheck').checked;
-        $('#beginTestBtn').disabled = !(stepsChecked && channelOk && disclaimerOk);
+      let verifiedEars=new Set(), verificationEar=null, verificationReady=false;
+      function isTriageClear(){return $('#noRedFlags').checked && !$$('#redFlagChecks input:checked').length;}
+      function environmentReady(){return $$('.prep-step-check').every(cb=>cb.checked);}
+      function channelVerified(){return verifiedEars.size===2 && $('#channelVerifiedCheck').checked;}
+      function prepReady(){return isTriageClear() && environmentReady() && channelVerified() && $('#disclaimerAgreeCheck').checked;}
+      function resetVerification(){
+        verifiedEars.clear();verificationEar=null;verificationReady=false;
+        $('#channelVerifiedCheck').checked=false;
+        $$('[data-verify-answer]').forEach(b=>b.disabled=true);
+        $('#verifyStatus').textContent='請重新確認左右聲道。';
+        validatePrepForm();
       }
-
-      function updateRedFlagBanner() {
-        const checked = $$('#redFlagChecks input:checked').map((i) => i.value);
-        $('#urgentMedicalAdvice').style.display = checked.length > 0 ? 'block' : 'none';
+      function validatePrepForm(){
+        $('#beginTestBtn').disabled=!prepReady();
+        $('#beginTestBtn').textContent=prepTarget==='studio'?'開啟自由頻率工具 →':'開始聽覺篩檢 →';
+        $('#verifyLeftBtn').disabled=!(isTriageClear()&&environmentReady()&&$('#disclaimerAgreeCheck').checked);
+        $('#prepStatus').textContent=isTriageClear()?'請完成環境、免責聲明及左右聲道確認。':'請先明確確認急性症狀。';
+      }
+      function updateRedFlagBanner(){
+        const flagged=$$('#redFlagChecks input:checked').length>0;
+        if(flagged)$('#noRedFlags').checked=false;
+        $('#urgentMedicalAdvice').style.display=flagged?'block':'none';
+        audio.stop();resetVerification();
+      }
+      async function verifyChannel(){
+        if(audio.isPlaying||!isTriageClear()||!environmentReady()||!$('#disclaimerAgreeCheck').checked)return;
+        verificationReady=false;$$('[data-verify-answer]').forEach(b=>b.disabled=true);
+        const remaining=['L','R'].filter(e=>!verifiedEars.has(e));
+        if(!remaining.length){resetVerification();return;}
+        const ear=remaining[Math.floor(Math.random()*remaining.length)];
+        verificationEar=ear;
+        $('#verifyStatus').textContent='請聆聽確認音。';
+        const started=await audio.playTone({freq:1000,level:3,channel:ear,duration:1.2,onEnd:()=>{
+          verificationReady=true;$$('[data-verify-answer]').forEach(b=>b.disabled=false);
+          $('#verifyStatus').textContent='剛才聲音來自哪一側？';
+        }});
+        if(!started)$('#verifyStatus').textContent='未播放，請稍候重試。';
+      }
+      function answerVerification(answer){
+        if(!verificationReady||audio.isPlaying)return;
+        verificationReady=false;$$('[data-verify-answer]').forEach(b=>b.disabled=true);
+        if(answer!==verificationEar){resetVerification();$('#verifyStatus').textContent='聲道未確認，請檢查耳機配戴及系統設定；勿提高音量。';return;}
+        verifiedEars.add(answer);
+        $('#channelVerifiedCheck').checked=verifiedEars.size===2;
+        $('#verifyStatus').textContent=verifiedEars.size===2?'左右聲道已確認。':'請播放下一個確認音。';
+        validatePrepForm();
       }
 
       /* ============================================================
@@ -2431,8 +2432,8 @@
         const mode = MODES[modeId];
         const tasks = [];
         // Left ear all frequencies, then Right ear all frequencies
-        for (const ear of ['L', 'R']) {
-          for (const freq of mode.frequencies) {
+        for (const freq of mode.frequencies) {
+          for (const ear of (tasks.length % 4 === 0 ? ['L','R'] : ['R','L'])) {
             tasks.push({ type: 'main', ear, freq });
           }
         }
@@ -2457,6 +2458,7 @@
           results,
           repeatChecks: [],
           silentTrials: { total: 0, falsePositives: 0 },
+          trialLog: [], responseCounts: {}, trialCount:0,
           meta,
           // Per-task adaptive state
           currentLevel: 3,
@@ -2475,7 +2477,7 @@
       function initTaskState() {
         if (!session) return;
         session.currentLevel = 3;
-        session.lowestHeard = null;
+        session.responseCounts={};session.trialCount=0;session.playCount=0;session.lowestHeard = null;
         session.heardCounts = {};
         session.highestNotHeard = 0;
         session.unsureAtLevel = 0;
@@ -2486,6 +2488,9 @@
       }
 
       function startScreening() {
+        if(!prepReady())return;
+        if(prepTarget==='studio'){prepTarget='test';audio.totalSeconds=0;studioAuthorized=true;navigate('studio');return;}
+        audio.totalSeconds=0;
         const redFlags = $$('#redFlagChecks input:checked').map((i) => i.value);
         const symptoms = $$('#symptomChecks input:checked').map((i) => i.value);
         const meta = {
@@ -2495,7 +2500,7 @@
           environment: $('#metaEnv').value,
           redFlags,
           symptoms,
-          notes: $('#metaNotes').value.trim()
+          notes: $('#metaNotes').value.trim(), noSave:$('#noSaveCheck').checked, audioProcessingSettings:'使用者確認已關閉'
         };
 
         session = createScreeningSession(selectedModeId, meta);
@@ -2531,7 +2536,7 @@
         $('#testLevelVal').textContent = `等級 ${lvlInfo.level} / ${MAX_LEVEL}`;
         $('#testDbfsVal').textContent = `${lvlInfo.dbfs.toFixed(1)} dBFS (${lvlInfo.ampPct}%)`;
 
-        $('#testAudioState').textContent = audio.isPlaying ? '播放中...' : '待播放';
+        $('#testAudioState').textContent = audio.isPlaying ? '播放中...' : session.hasPlayedCurrent?'已播放':'待播放';
         $('#testHintSub').textContent = session.hasPlayedCurrent
           ? '請選擇您的聽覺感受'
           : '請先點擊「播放測試音」';
@@ -2541,129 +2546,68 @@
         $('#respNotHeardBtn').disabled = respDisabled;
         $('#respUnsureBtn').disabled = respDisabled;
         $('#playToneBtn').classList.toggle('playing', audio.isPlaying);
+        $('#playToneBtn').disabled=audio.isPlaying;$('#replayToneBtn').disabled=audio.isPlaying;
       }
 
-      function playCurrentTestTone(isReplay = false) {
-        if (!session || session.paused) return;
-        const task = session.tasks[session.taskIndex];
-        if (!task) return;
-
-        // Decide whether to inject a random silent catch trial (~18% chance, never on very first trial, max 1 per task)
-        if (!isReplay && !session.hasPlayedCurrent && !session.silentInjectedThisTask && session.taskIndex >= 1) {
-          if (Math.random() < 0.18) {
-            session.isSilentTrial = true;
-            session.silentInjectedThisTask = true;
-          } else {
-            session.isSilentTrial = false;
-          }
+      async function playCurrentTestTone(isReplay = false) {
+        if (!session || session.paused || audio.isPlaying || !prepReady() || session.trialCount>=MAX_TRIALS) return;
+        const active=session, task=active.tasks[active.taskIndex], idx=active.taskIndex;
+        if(!task)return;
+        if(active.playCount>=MAX_TRIALS+3){finalizeCurrentTask('uncertain');return;}
+        if(!active.hasPlayedCurrent && !active.silentInjectedThisTask && idx>=1 && (idx===1 || idx===Math.floor(active.tasks.length/2) || Math.random()<.18)){
+          active.isSilentTrial=true; active.silentInjectedThisTask=true;
         }
-
-        $('#testAudioState').textContent = '播放中...';
-        $('#testHintSub').textContent = '請專注聆聽 1.5 秒';
-        $('#playToneBtn').classList.add('playing');
-        $('#respHeardBtn').disabled = true;
-        $('#respNotHeardBtn').disabled = true;
-        $('#respUnsureBtn').disabled = true;
-
-        audio.playTone({
-          freq: task.freq,
-          level: session.currentLevel,
-          channel: task.ear,
-          duration: 1.5,
-          silent: session.isSilentTrial,
-          onEnd: () => {
-            if (!session) return;
-            session.hasPlayedCurrent = true;
-            renderTestUI();
-          }
-        });
-      }
-
-      function handleTestResponse(resp) {
-        if (!session || !session.hasPlayedCurrent || audio.isPlaying) return;
-        audio.stop();
-
-        const task = session.tasks[session.taskIndex];
-
-        // Handle silent catch trial first (does not change staircase level)
-        if (session.isSilentTrial) {
-          session.silentTrials.total += 1;
-          if (resp === 'heard') {
-            session.silentTrials.falsePositives += 1;
-          }
-          session.isSilentTrial = false;
-          session.hasPlayedCurrent = false;
+        active.hasPlayedCurrent=false;
+        $('#testAudioState').textContent='播放中...';$('#testHintSub').textContent='請專注聆聽';
+        ['#respHeardBtn','#respNotHeardBtn','#respUnsureBtn'].forEach(sel=>$(sel).disabled=true);
+        const started=await audio.playTone({freq:task.freq,level:active.currentLevel,channel:task.ear,duration:1.5,silent:active.isSilentTrial,onEnd:()=>{
+          if(session!==active||active.taskIndex!==idx||active.paused)return;
+          active.hasPlayedCurrent=true;renderTestUI();
+        },onError:()=>{
+          if(session!==active)return;
+          active.trialLog.push({ear:task.ear,freq:task.freq,status:'invalid',level:active.currentLevel});
           renderTestUI();
-          showToast('已記錄回應，請再次點擊「播放測試音」');
-          return;
+        }});
+        if(started)active.playCount++;else if(session===active)renderTestUI();
+      }
+
+      // Bounded non-clinical response estimate, requiring consistent repeated observations.
+      function nextResponse(state, resp) {
+        const lvl=state.currentLevel;
+        state.trialCount++;
+        const counts=state.responseCounts[lvl] ||= {heard:0,not_heard:0,unsure:0};
+        counts[resp]++;
+        if(state.trialCount>=MAX_TRIALS)return {status:'uncertain'};
+        if(counts.heard && counts.not_heard)return {status:'uncertain'};
+        if(resp==='unsure'){
+          if(counts.unsure>=2)return {status:'uncertain'};
+          return {};
         }
-
-        const lvl = session.currentLevel;
-
-        if (resp === 'heard') {
-          session.unsureAtLevel = 0;
-          session.ceilingMissCount = 0;
-          session.heardCounts[lvl] = (session.heardCounts[lvl] || 0) + 1;
-          if (session.lowestHeard === null || lvl < session.lowestHeard) {
-            session.lowestHeard = lvl;
-          }
-
-          // Convergence criteria:
-          // 1) Confirmed twice at current lowest level
-          // 2) Or heard at level 1 twice
-          // 3) Or level directly above highestNotHeard and heard >= 1 after reversal
-          const confirmedAtLowest =
-            session.heardCounts[lvl] >= 2 ||
-            (session.highestNotHeard > 0 && lvl === session.highestNotHeard + 1 && session.heardCounts[lvl] >= 1);
-
-          if (confirmedAtLowest) {
-            finalizeCurrentTask('heard', lvl);
-            return;
-          }
-
-          if (lvl > MIN_LEVEL) {
-            session.currentLevel = lvl - 1;
-          } else {
-            // At MIN_LEVEL (1), ask once more to confirm
-            session.currentLevel = MIN_LEVEL;
-          }
-        } else if (resp === 'not_heard') {
-          session.unsureAtLevel = 0;
-          if (lvl > session.highestNotHeard) {
-            session.highestNotHeard = lvl;
-          }
-
-          // If we already heard the next level up, confirm that level once more
-          if (session.lowestHeard !== null && session.lowestHeard === lvl + 1) {
-            if ((session.heardCounts[lvl + 1] || 0) >= 2) {
-              finalizeCurrentTask('heard', lvl + 1);
-              return;
-            }
-            session.currentLevel = lvl + 1;
-          } else if (lvl >= MAX_LEVEL) {
-            session.ceilingMissCount += 1;
-            if (session.ceilingMissCount >= 2) {
-              finalizeCurrentTask('unheard', null);
-              return;
-            }
-            // Retry once at MAX_LEVEL without increasing output
-            session.currentLevel = MAX_LEVEL;
-          } else {
-            session.currentLevel = Math.min(MAX_LEVEL, lvl + 1);
-          }
-        } else if (resp === 'unsure') {
-          session.unsureAtLevel += 1;
-          if (session.unsureAtLevel >= 2) {
-            session.unsureAtLevel = 0;
-            if (lvl >= MAX_LEVEL) {
-              finalizeCurrentTask('unheard', null);
-              return;
-            }
-            session.currentLevel = Math.min(MAX_LEVEL, lvl + 1);
-          }
+        if(resp==='heard'){
+          if(counts.heard<2)return {};
+          if(lvl===MIN_LEVEL || (state.responseCounts[lvl-1]?.not_heard||0)>=2)return {status:'heard',level:lvl};
+          state.currentLevel=lvl-1;
+        }else{
+          if(counts.not_heard<2)return {};
+          if(lvl===MAX_LEVEL)return {status:'unheard'};
+          const upper=state.responseCounts[lvl+1];
+          if(upper?.heard>=2 && !upper.not_heard)return {status:'heard',level:lvl+1};
+          state.currentLevel=lvl+1;
         }
-
-        session.hasPlayedCurrent = false;
+        return {};
+      }
+      function handleTestResponse(resp){
+        if(!session||session.paused||!session.hasPlayedCurrent||audio.isPlaying||!prepReady())return;
+        const task=session.tasks[session.taskIndex];
+        session.hasPlayedCurrent=false;
+        session.trialLog.push({ear:task.ear,freq:task.freq,phase:task.type,level:session.currentLevel,response:resp,silent:session.isSilentTrial,status:'completed'});
+        if(session.isSilentTrial){
+          session.silentTrials.total++;
+          if(resp==='heard')session.silentTrials.falsePositives++;
+          session.isSilentTrial=false;renderTestUI();return;
+        }
+        const result=nextResponse(session,resp);
+        if(result.status){finalizeCurrentTask(result.status,result.level);return;}
         renderTestUI();
       }
 
@@ -2678,7 +2622,7 @@
                 ampPct: LEVEL_TABLE[level].ampPct
               }
             : {
-                status: 'unheard',
+                status,
                 level: null,
                 dbfs: null,
                 ampPct: null
@@ -2714,6 +2658,8 @@
         const record = {
           id: `hs_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           timestamp: new Date().toISOString(),
+          schemaVersion:2,algorithmVersion:ENGINE_VERSION,audioEngineVersion:ENGINE_VERSION,outputMaxLevel:MAX_LEVEL,
+          completionStatus:session.taskIndex>=session.tasks.length?'complete':'partial',completedTrialCount:session.taskIndex,totalTrialCount:session.tasks.length,trialLog:session.trialLog,
           modeId: session.modeId,
           modeName: session.modeName,
           frequencies: session.frequencies,
@@ -2725,7 +2671,7 @@
           meta: session.meta
         };
 
-        if (saveToHistory) {
+        if (saveToHistory && !session.meta.noSave) {
           const all = loadRecords();
           all.unshift(record);
           saveRecords(all);
@@ -2840,12 +2786,11 @@
             if (!b.test(f)) continue;
             const L = record.results.L[f];
             const R = record.results.R[f];
-            if (L && L.status === 'heard') lVals.push(L.level);
-            if (R && R.status === 'heard') rVals.push(R.level);
+            if (L?.status === 'heard' && R?.status === 'heard') { lVals.push(L.level);rVals.push(R.level); }
           }
           const avg = (arr) => (arr.length ? arr.reduce((a, c) => a + c, 0) / arr.length : null);
           return {
-            label: b.label,
+            label: b.label, count:lVals.length,
             L: avg(lVals),
             R: avg(rVals)
           };
@@ -2877,7 +2822,13 @@
         const reasons = [];
         const a = recA.meta || {};
         const b = recB.meta || {};
-        if ((a.headphone || '') !== (b.headphone || '')) reasons.push('耳機型號不同');
+        if (!a.headphone||!b.headphone||a.headphone==='未填寫'||b.headphone==='未填寫') reasons.push('耳機條件不明');
+        else if(a.headphone!==b.headphone) reasons.push('耳機型號不同');
+        if(!a.deviceVolume||!b.deviceVolume||a.deviceVolume==='未填寫'||b.deviceVolume==='未填寫') reasons.push('音量條件不明');
+        if(a.environment!==b.environment||!a.environment||!b.environment)reasons.push('環境不同或不明');
+        if((recA.algorithmVersion||'1.0')!==(recB.algorithmVersion||'1.0')) reasons.push('演算法版本不同');
+        if((recA.outputMaxLevel||10)!==(recB.outputMaxLevel||10))reasons.push('輸出範圍不同');
+        if(JSON.stringify(recA.frequencies)!==JSON.stringify(recB.frequencies))reasons.push('頻率集合不同');
         if ((a.device || '') !== (b.device || '')) reasons.push('測試裝置不同');
         if ((a.deviceVolume || '') !== (b.deviceVolume || '')) reasons.push('裝置音量設定不同');
         return reasons;
@@ -3002,7 +2953,7 @@
           x: W - pad.right, y: yOf(10) - 5,
           'text-anchor': 'end', fill: colors.muted, 'font-size': 10.5
         });
-        ceilLbl.textContent = '保守數位上限 (-12 dBFS)';
+        ceilLbl.textContent = 'v1.0 上限 L10 · v1.1 上限 L7';
         svg.appendChild(ceilLbl);
 
         // Vertical grid lines (log frequencies)
@@ -3070,11 +3021,11 @@
               else drawRightCircle(svg, x, y, color, dashed ? 5.2 : 6.5, opacity);
             } else if (cell.status === 'unheard') {
               flushSegment();
-              const y = yOf(10.35);
+              const y = yOf((rec.outputMaxLevel||10)+.35);
               if (ear === 'L') drawLeftCross(svg, x, y, color, 5.5, opacity * 0.85);
               else drawRightCircle(svg, x, y, color, 5.5, opacity * 0.85);
               drawDownArrow(svg, x, y, color);
-            }
+            } else {flushSegment();}
           }
           flushSegment();
         };
@@ -3101,6 +3052,7 @@
               const fmt = (c) => {
                 if (!c || c.status === 'incomplete') return '未完成';
                 if (c.status === 'unheard') return '未聽見（達上限）';
+                if(c.status==='uncertain')return '不確定'; if(c.status==='invalid')return '無效試次';
                 return `等級 ${c.level} (${c.dbfs} dBFS · ${c.ampPct}%)`;
               };
               let diffTxt = '—';
@@ -3142,7 +3094,7 @@
 
         const meta = record.meta || {};
         $('#resultMetaSummary').textContent =
-          `${formatDateTime(record.timestamp)} ｜ ${record.modeName} ｜ 耳機：${meta.headphone || '未填寫'} ｜ 裝置音量：${meta.deviceVolume || '未填寫'}`;
+          `${formatDateTime(record.timestamp)} ｜ ${record.modeName} ${record.completionStatus==='partial'?'（未完成）':''} ｜ 耳機：${meta.headphone || '未填寫'} ｜ 裝置音量：${meta.deviceVolume || '未填寫'}`;
 
         // Safety alert on result page
         const stats = computeEarStats(record);
@@ -3150,14 +3102,15 @@
         const hasNotableAsym = stats.maxAbs && Math.abs(stats.maxAbs.diff) >= 3;
         const alertEl = $('#resultSafetyAlert');
 
-        if (hasRedFlags || hasNotableAsym) {
+        if (hasRedFlags || hasNotableAsym || stats.unheardCount) {
           alertEl.style.display = 'block';
           const reasons = [];
           if (hasRedFlags) reasons.push(`您於測試前勾選了警訊症狀（${meta.redFlags.join('、')}）`);
+          if(stats.unheardCount) reasons.push('本次有達數位上限仍未辨識的項目');
           if (hasNotableAsym) reasons.push(`本次在 ${stats.maxAbs.freq} Hz 觀察到較明顯的左右耳主觀相對差異（${Math.abs(stats.maxAbs.diff)} 級）`);
           alertEl.innerHTML = `
             <div class="alert-title">🩺 建議接受專業聽力評估</div>
-            <div>${reasons.join('，且')}。本工具無法診斷耳科疾病，請儘速至耳鼻喉科接受正式純音聽力檢查；即使其他頻率看似相近，亦切勿忽略主觀症狀。</div>
+            <div>${reasons.map(escapeHtml).join('，且')}。本工具無法診斷耳科疾病，請儘速至耳鼻喉科接受正式純音聽力檢查；即使其他頻率看似相近，亦切勿忽略主觀症狀。</div>
           `;
         } else {
           alertEl.style.display = 'none';
@@ -3165,7 +3118,7 @@
 
         // Compare with previous record
         const all = loadRecords();
-        const prev = all.find((r) => r.id !== record.id);
+        const prev = all.find((r) => r.id !== record.id && Date.parse(r.timestamp)<Date.parse(record.timestamp));
         const compareWarnEl = $('#resultCompareWarn');
 
         if (prev) {
@@ -3191,7 +3144,8 @@
               }
             }
           }
-          if (sharedDiffs.length > 0) {
+          if (warnReasons.length){$('#kpiPrevDiff').textContent='可比性不明';$('#kpiPrevDiffNote').textContent='請勿推論聽力變化';}
+          else if (sharedDiffs.length > 0) {
             const avgShift = sharedDiffs.reduce((a, b) => a + b, 0) / sharedDiffs.length;
             $('#kpiPrevDiff').textContent = `${avgShift >= 0 ? '+' : ''}${avgShift.toFixed(1)} 級`;
             $('#kpiPrevDiffNote').textContent = `對照 ${formatShortDate(prev.timestamp)}（正值代表需較高相對輸出）`;
@@ -3247,7 +3201,7 @@
                   <span style="color:var(--left-ear);">✕ 左耳：${lTxt}</span>
                   <span style="color:var(--right-ear);">○ 右耳：${rTxt}</span>
                 </div>
-                <div class="stat-note">${diffTxt}</div>
+                <div class="stat-note">${diffTxt} · 配對 ${b.count} 項</div>
               </div>
             `;
           })
@@ -3262,6 +3216,7 @@
             const fmtCell = (c) => {
               if (!c || c.status === 'incomplete') return '<span style="color:var(--text-muted);">未完成</span>';
               if (c.status === 'unheard') return '<strong style="color:var(--warn);">未聽見（達上限）</strong>';
+              if(c.status==='uncertain')return '不確定';if(c.status==='invalid')return '無效試次';
               return `等級 ${c.level} ｜ ${c.dbfs.toFixed(1)} dBFS ｜ ${c.ampPct}%`;
             };
             let diffStr = '—';
@@ -3335,6 +3290,20 @@
         showToast('已匯出 JSON 檔案');
       }
 
+      function sanitizeRecord(rec){
+        if(!rec||typeof rec!=='object'||!Object.hasOwn(MODES,rec.modeId)||!Number.isFinite(Date.parse(rec.timestamp)))throw Error('紀錄格式錯誤');
+        const mode=MODES[rec.modeId],max=rec.outputMaxLevel===7?7:10;
+        if(!Array.isArray(rec.frequencies)||JSON.stringify(rec.frequencies)!==JSON.stringify(mode.frequencies))throw Error('頻率不符');
+        const results={L:{},R:{}};
+        for(const ear of ['L','R'])for(const f of mode.frequencies){
+          const e=rec.results?.[ear]?.[f];if(!e||!['heard','unheard','uncertain','invalid','incomplete'].includes(e.status))throw Error('試次格式錯誤');
+          if(e.status==='heard'&&(!Number.isInteger(e.level)||e.level<1||e.level>max))throw Error('等級不符');
+          results[ear][f]=e.status==='heard'?{status:'heard',level:e.level,dbfs:LEVEL_TABLE[e.level].dbfs,ampPct:LEVEL_TABLE[e.level].ampPct}:{status:e.status,level:null,dbfs:null,ampPct:null};
+        }
+        const m=rec.meta||{}, txt=v=>typeof v==='string'?v.slice(0,1000):'', list=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,20).map(txt):[];
+        return {id:/^hs_[a-zA-Z0-9_]+$/.test(rec.id)?rec.id:'hs_'+Date.now()+'_'+Math.random().toString(36).slice(2),timestamp:new Date(rec.timestamp).toISOString(),modeId:rec.modeId,modeName:mode.name,frequencies:[...mode.frequencies],results,outputMaxLevel:max,algorithmVersion:rec.algorithmVersion==='1.1'?'1.1':'1.0',audioEngineVersion:rec.audioEngineVersion==='1.1'?'1.1':'1.0',schemaVersion:2,completionStatus:mode.frequencies.every(f=>['L','R'].every(e=>results[e][f].status!=='incomplete'))?'complete':'partial',meta:{headphone:txt(m.headphone),device:txt(m.device),deviceVolume:txt(m.deviceVolume),environment:txt(m.environment),redFlags:list(m.redFlags),symptoms:list(m.symptoms),notes:txt(m.notes)},consistency:{repeatChecks:[],silentTrials:{total:0,falsePositives:0}},restored:true};
+      }
+      function csvText(value){const s=String(value??'');return /^[\s]*[=+@-]|^[\t\r\n]/.test(s)?"'"+s:s;}
       function exportRecordsCSV(records, filename) {
         const rows = [
           [`# ${NON_CLINICAL_LABEL}`],
@@ -3349,9 +3318,9 @@
             rows.push([
               formatDateTime(rec.timestamp),
               rec.modeName,
-              m.headphone || '',
-              m.device || '',
-              m.deviceVolume || '',
+              csvText(m.headphone),
+              csvText(m.device),
+              csvText(m.deviceVolume),
               f,
               L.status || 'incomplete',
               L.level ?? '',
@@ -3360,7 +3329,7 @@
               R.level ?? '',
               R.dbfs ?? '',
               sym,
-              (m.notes || '').replace(/\n/g, ' ')
+              csvText((m.notes || '').replace(/\n/g, ' '))
             ]);
           }
         }
@@ -3400,7 +3369,7 @@
         ctx.fillStyle = '#334155';
         ctx.font = '15px "Noto Sans TC", sans-serif';
         ctx.fillText(
-          `時間：${formatDateTime(record.timestamp)} ｜ 模式：${record.modeName} ｜ 耳機：${m.headphone || '未填寫'} ｜ 裝置音量：${m.deviceVolume || '未填寫'}`,
+          `時間：${formatDateTime(record.timestamp)} ｜ 模式：${record.modeName} ${record.completionStatus==='partial'?'（未完成）':''} ｜ 耳機：${m.headphone || '未填寫'} ｜ 裝置音量：${m.deviceVolume || '未填寫'}`,
           34, 114
         );
 
@@ -3458,7 +3427,7 @@
               <div class="history-item">
                 <div>
                   <div style="font-weight:800; font-size:1rem;">
-                    ${formatDateTime(rec.timestamp)}
+                    ${formatDateTime(rec.timestamp)} ${rec.completionStatus==='partial'?'（未完成）':''}
                     <span class="badge badge-accent" style="margin-left:6px;">${rec.modeName}</span>
                   </div>
                   <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:4px;">
@@ -3486,9 +3455,7 @@
           btn.onclick = () => {
             if (!confirm('確定要刪除這筆測試紀錄嗎？此操作無法復原。')) return;
             const next = records.filter((r) => r.id !== btn.dataset.delRec);
-            saveRecords(next);
-            renderHistoryView();
-            showToast('已刪除該筆紀錄');
+            if(saveRecords(next)){renderHistoryView();showToast('已刪除該筆紀錄');}
           };
         });
 
@@ -3578,10 +3545,8 @@
               pts.push({ x: xOf(i), y: yOf(c.level) });
             }
           });
-          if (pts.length >= 2) {
-            const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-            svg.appendChild(svgEl('path', { d, fill: 'none', stroke: color, 'stroke-width': 2.4 }));
-          }
+
+          // Points only: never imply continuity between potentially incomparable sessions.
           pts.forEach((p) => {
             if (ear === 'L') drawLeftCross(svg, p.x, p.y, color, 4.5);
             else drawRightCircle(svg, p.x, p.y, color, 4.8);
@@ -3605,9 +3570,9 @@
 
         const xOf = (i) => pad.left + (ordered.length === 1 ? plotW / 2 : (i / (ordered.length - 1)) * plotW);
         // Range -5 to +5 levels
-        const yOf = (val) => pad.top + ((5 - Math.max(-5, Math.min(5, val))) / 10) * plotH;
+        const yOf = (val) => pad.top + ((9 - val) / 18) * plotH;
 
-        for (const v of [-4, -2, 0, 2, 4]) {
+        for (const v of [-9, -6, -3, 0, 3, 6, 9]) {
           const y = yOf(v);
           svg.appendChild(svgEl('line', {
             x1: pad.left, y1: y, x2: W - pad.right, y2: y,
@@ -3631,10 +3596,7 @@
           }
         });
 
-        if (pts.length >= 2) {
-          const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-          svg.appendChild(svgEl('path', { d, fill: 'none', stroke: colors.accent, 'stroke-width': 2.6 }));
-        }
+          // Points only: never imply continuity between potentially incomparable sessions.
         pts.forEach((p) => {
           svg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 5, fill: colors.accent }));
         });
@@ -3768,12 +3730,12 @@
         };
 
         $$('[data-nav]').forEach((btn) => {
-          btn.addEventListener('click', () => navigate(btn.dataset.nav));
+          btn.addEventListener('click', () => { if(btn.dataset.nav==='prep')prepTarget='test';navigate(btn.dataset.nav); });
         });
 
         $$('[data-start-mode]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            setSelectedMode(btn.dataset.startMode);
+            prepTarget='test';setSelectedMode(btn.dataset.startMode);
             navigate('prep');
           });
         });
@@ -3787,26 +3749,17 @@
           cb.addEventListener('change', updateRedFlagBanner);
         });
 
-        $$('.prep-step-check').forEach((cb) => cb.addEventListener('change', validatePrepForm));
+        $('#noRedFlags').addEventListener('change',()=>{updateRedFlagBanner();});
+        $$('.prep-step-check').forEach((cb) => cb.addEventListener('change',()=>{audio.stop();resetVerification();}));
         $('#channelVerifiedCheck').addEventListener('change', validatePrepForm);
-        $('#disclaimerAgreeCheck').addEventListener('change', validatePrepForm);
+        $('#disclaimerAgreeCheck').addEventListener('change',()=>{audio.stop();resetVerification();});
 
-        $('#quickCheckAllBtn').onclick = () => {
-          $$('.prep-step-check').forEach((cb) => { cb.checked = true; });
-          validatePrepForm();
-        };
+        $('#quickCheckAllBtn').hidden=true;
+        $('#verifyLeftBtn').onclick=verifyChannel;
+        $$('[data-verify-answer]').forEach(b=>b.onclick=()=>answerVerification(b.dataset.verifyAnswer));
+        $('#verifyStopBtn').onclick=()=>{audio.stop();verificationReady=false;$$('[data-verify-answer]').forEach(b=>b.disabled=true);};
 
-        $('#verifyLeftBtn').onclick = () => {
-          audio.playTone({ freq: 1000, level: 4, channel: 'L', duration: 1.2 });
-          showToast('正在播放左耳確認音 (1000 Hz · 等級 4)');
-        };
-        $('#verifyRightBtn').onclick = () => {
-          audio.playTone({ freq: 1000, level: 4, channel: 'R', duration: 1.2 });
-          showToast('正在播放右耳確認音 (1000 Hz · 等級 4)');
-        };
-        $('#verifyStopBtn').onclick = () => audio.stop();
-
-        $('#beginTestBtn').onclick = startScreening;
+      $('#beginTestBtn').onclick = startScreening;
 
         // Active Test controls
         $('#playToneBtn').onclick = () => playCurrentTestTone(false);
@@ -3830,8 +3783,8 @@
             if (currentView === 'test' && session) renderTestUI();
             return;
           }
-          if (currentView !== 'test' || !session || session.paused) return;
-          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+          if (e.repeat || currentView !== 'test' || !session || session.paused) return;
+          if (['INPUT', 'TEXTAREA', 'SELECT','BUTTON','A'].includes(document.activeElement.tagName)) return;
 
           if (e.code === 'Space') {
             e.preventDefault();
@@ -3848,6 +3801,30 @@
         });
 
         // Results Export controls
+        $('#copyVisitBtn').onclick=async()=>{
+          const rec=currentResultRecord;if(!rec)return;
+          const m=rec.meta||{};
+          const lines=[NON_CLINICAL_LABEL,formatDateTime(rec.timestamp), '自述症狀：'+[...(m.redFlags||[]),...(m.symptoms||[])].join('、'),'備註：'+(m.notes||'未填寫'),'耳機：'+(m.headphone||'未填寫'),'裝置音量：'+(m.deviceVolume||'未填寫')];
+          for(const f of rec.frequencies)lines.push(f+' Hz：'+['L','R'].map(e=>{const c=rec.results[e][f];return e+' '+(c.status==='heard'?c.dbfs+' dBFS':({unheard:'達上限未辨識',uncertain:'不確定',incomplete:'未完成',invalid:'無效'})[c.status]);}).join(' / '));
+          try{await navigator.clipboard.writeText(lines.join('\n'));showToast('已複製就醫摘要');}catch(_){showToast('無法複製，請使用列印或匯出報告');}
+        };
+        $('#exportMinimizedBtn').onclick=()=>{
+          if(!currentResultRecord)return;
+          const {id,timestamp,meta,trialLog,...rest}=currentResultRecord;
+          exportRecordJSON({...rest,date:timestamp.slice(0,10),meta:{environment:meta?.environment}},'AuriClef_minimized.json');
+        };
+        $('#restoreInput').onchange=async e=>{
+          const file=e.target.files?.[0];if(!file)return;
+          try{
+            if(file.size>5*1024*1024)throw Error('檔案過大');
+            const p=JSON.parse(await file.text()),data=Array.isArray(p.data)?p.data:[p.data];
+            if(!data.length||data.length>500)throw Error('紀錄數量不符');
+            const incoming=data.map(sanitizeRecord),all=loadRecords(), ids=new Set(all.map(r=>r.id));
+            for(const rec of incoming)if(!ids.has(rec.id)){all.push(rec);ids.add(rec.id);}
+            all.sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
+            if(saveRecords(all)){renderHistoryView();showToast('已還原資料（重複 ID 不覆寫；重複檢核明細不還原）');}
+          }catch(err){showToast('無法還原：格式不符或檔案過大');}finally{e.target.value='';}
+        };
         $('#exportPngBtn').onclick = () => {
           if (currentResultRecord) exportResultPNG(currentResultRecord);
         };
@@ -3883,9 +3860,7 @@
           const recs = loadRecords();
           if (!recs.length) return showToast('目前沒有紀錄');
           if (!confirm(`確定要刪除全部 ${recs.length} 筆測試紀錄嗎？此操作無法復原。`)) return;
-          saveRecords([]);
-          renderHistoryView();
-          showToast('已清除全部歷史紀錄');
+          if(saveRecords([])){renderHistoryView();showToast('已清除全部歷史紀錄');}
         };
 
         // Free Frequency Studio init
@@ -3916,6 +3891,7 @@
         });
 
         $('#studioPlayBtn').onclick = () => {
+          if(!prepReady()||audio.isPlaying){if(!prepReady())navigate('prep');return;}
           const dur = Number($('#studioDurationSelect').value) || 1.5;
           stopStudioAnimation();
           drawStudioWave(true);
@@ -3933,7 +3909,9 @@
         };
 
         audio.onStateChange = (playing) => {
-          if (!playing && currentView === 'studio') stopStudioAnimation();
+          if(!playing && currentView==='studio') stopStudioAnimation();
+          if(!playing && currentView==='test' && session && audio.state!=='completed'){const t=session.tasks[session.taskIndex];if(t)session.trialLog.push({ear:t.ear,freq:t.freq,level:session.currentLevel,status:'invalid'});session.hasPlayedCurrent=false;renderTestUI();}
+          if(!playing && currentView==='prep' && audio.state!=='completed'){verificationReady=false;$$('[data-verify-answer]').forEach(b=>b.disabled=true);}
         };
 
         updateStudioUI();
@@ -3963,7 +3941,7 @@
 
       function initPWAInstall() {
         if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js').then(reg=>{ if(reg.waiting)showToast('新版已備妥；測試結束並關閉舊頁面後重新開啟。'); reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)showToast('新版已備妥，測試結束後重新開啟。');});}); }).catch(()=>showToast('離線功能尚未就緒'));
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
