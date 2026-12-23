@@ -1,7 +1,7 @@
 {
   "name": "AuriClef｜智慧聽力自我篩檢系統",
   "short_name": "AuriClef",
-  "description": "離線運作的聽覺自我觀察與相對頻率比較工具（教育與研究及自我參考）",
+  "description": "聽覺自我觀察及相對比較（非臨床、未經校準）",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,11 @@
   "background_color": "#0b3c5d",
   "theme_color": "#0b4f7a",
   "lang": "zh-TW",
-  "categories": ["education", "health", "utilities"],
+  "categories": [
+    "education",
+    "health",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "./icons/icon-192.png",
