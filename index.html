@@ -1220,6 +1220,27 @@
   @media(max-width:600px){button.btn,.preset-btn,.icon-btn,.mobile-nav-btn{min-height:44px;} .mobile-nav{padding-bottom:env(safe-area-inset-bottom,0px);} main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));} .chart-wrap{overflow-x:auto;} }
         :focus-visible{outline:3px solid #22a5a5;outline-offset:3px;}
         [hidden]{display:none!important;}
+        /* v1.1.1: one lock for the full preparation area, not just the audio buttons. */
+        .prep-lock-region { position: relative; min-width: 0; border-radius: 14px; }
+        .prep-lock-controls { border: 0; margin: 0; padding: 0; min-width: 0; width: 100%; }
+        .prep-lock-controls:disabled { pointer-events: none; user-select: none; }
+        .prep-lock-overlay {
+          position: absolute; inset: 0; z-index: 2; border-radius: inherit;
+          background: rgba(112, 120, 131, .36); border: 1px solid rgba(112, 120, 131, .55);
+          padding: clamp(10px, 3vw, 24px); display: flex; justify-content: center;
+          align-items: flex-start; cursor: not-allowed;
+        }
+        [data-theme="dark"] .prep-lock-overlay { background: rgba(89, 96, 107, .52); }
+        .prep-lock-notice {
+          position: sticky; top: 90px; width: 100%; max-width: 420px;
+          padding: 16px; border-radius: 12px; text-align: center;
+          background: var(--bg-elevated); color: var(--text);
+          border: 1px solid var(--text-muted); box-shadow: 0 6px 20px rgba(0,0,0,.16);
+          overflow-wrap: anywhere;
+        }
+        .prep-lock-notice strong { display: block; font-size: 1rem; margin-bottom: 6px; }
+        .prep-lock-notice p { margin: 0; font-size: .9rem; line-height: 1.65; }
+        @media (max-width: 600px) { .prep-lock-notice { top: 80px; padding: 12px; } }
       </style>
 </head>
 <body>
@@ -1410,6 +1431,8 @@
           </div>
 
           <p id="prepStatus" role="status" aria-live="polite"></p>
+          <div class="prep-lock-region" id="prepLockRegion">
+          <fieldset class="prep-lock-controls" id="prepLockedControls" disabled inert aria-describedby="prepStatus">
           <!-- Mode Selector -->
           <h3 style="margin: 0 0 10px; font-size: 1rem;">選擇測試模式</h3>
           <div class="grid-3" style="margin-bottom: 14px;" id="prepModeGrid">
@@ -1523,6 +1546,14 @@
             <button type="button" class="btn btn-outline" id="quickCheckAllBtn">逐項確認上方環境條件</button>
             <label class="check-item"><input type="checkbox" id="noSaveCheck"> 本次不儲存至歷史紀錄</label>
             <button type="button" class="btn btn-accent btn-lg" id="beginTestBtn" disabled>開始聽覺篩檢 →</button>
+          </div>
+          </fieldset>
+          <div class="prep-lock-overlay" id="prepLockOverlay" aria-hidden="true">
+            <div class="prep-lock-notice">
+              <strong id="prepLockTitle">🔒 請先確認急性症狀</strong>
+              <p id="prepLockMessage">完成上方的安全確認後，才能使用下方測試準備功能。</p>
+            </div>
+          </div>
           </div>
         </div>
       </div>
@@ -1958,7 +1989,7 @@
     <!-- Persistent Educational & Medical Notice Footer -->
     <footer style="margin-top: 28px; padding: 16px 18px; border-top: 1px solid var(--border); text-align: center; font-size: 0.84rem; color: var(--text-secondary);">
       <div><strong>聲明：</strong>AuriClef 僅供教育、研究與一般聽覺自我觀察性質，非臨床醫療診斷儀器；<strong>若有任何聽覺異常或不適，請儘速求助專業醫師</strong>。</div>
-      <div style="margin-top: 6px; font-size: 0.72rem; color: var(--text-muted); opacity: 0.68; letter-spacing: 0.02em;">Developed by Dennis.Z 2026 v1.1</div>
+      <div style="margin-top: 6px; font-size: 0.72rem; color: var(--text-muted); opacity: 0.68; letter-spacing: 0.02em;">Developed by Dennis.Z 2026 v1.1.1</div>
     </footer>
   </main>
 
@@ -2387,11 +2418,30 @@
         $('#verifyStatus').textContent='請重新確認左右聲道。';
         validatePrepForm();
       }
+      function updatePrepLock(){
+        const locked=!isTriageClear(), flagged=$$('#redFlagChecks input:checked').length>0;
+        const controls=$('#prepLockedControls');
+        // Move focus out before disabling/inerting a focused descendant.
+        if(locked && controls.contains(document.activeElement)){
+          (flagged ? $('#redFlagChecks input:checked') : $('#noRedFlags')).focus();
+        }
+        controls.disabled=locked;
+        controls.toggleAttribute('inert',locked);
+        $('#prepLockOverlay').hidden=!locked;
+        $('#noRedFlags').disabled=flagged;
+        $('#prepLockTitle').textContent=flagged?'🔒 安全鎖定：暫停聽覺測試':'🔒 請先確認急性症狀';
+        $('#prepLockMessage').textContent=flagged
+          ?'已勾選急性症狀，下方功能暫停使用。請立即就醫，勿以自我測試取代專業評估。'
+          :'完成上方的安全確認後，才能使用下方測試準備功能。';
+        $('#prepStatus').textContent=flagged
+          ?'安全鎖定：已勾選急性症狀，請立即就醫。下方測試準備功能已停用。'
+          :locked?'請先明確確認急性症狀，下方功能暫時停用。':'請完成環境、免責聲明及左右聲道確認。';
+      }
       function validatePrepForm(){
+        updatePrepLock();
         $('#beginTestBtn').disabled=!prepReady();
         $('#beginTestBtn').textContent=prepTarget==='studio'?'開啟自由頻率工具 →':'開始聽覺篩檢 →';
         $('#verifyLeftBtn').disabled=!(isTriageClear()&&environmentReady()&&$('#disclaimerAgreeCheck').checked);
-        $('#prepStatus').textContent=isTriageClear()?'請完成環境、免責聲明及左右聲道確認。':'請先明確確認急性症狀。';
       }
       function updateRedFlagBanner(){
         const flagged=$$('#redFlagChecks input:checked').length>0;
@@ -3740,7 +3790,20 @@
           });
         });
 
-        // Prep controls
+        // Prep controls: additional capture guards cover non-form controls (e.g. summary)
+        // and older browsers without native inert support.
+        const lockedPrep=$('#prepLockedControls');
+        for(const type of ['click','keydown','beforeinput','change']){
+          lockedPrep.addEventListener(type,event=>{
+            if(!isTriageClear()){event.preventDefault();event.stopImmediatePropagation();}
+          },true);
+        }
+        lockedPrep.addEventListener('focusin',event=>{
+          if(!isTriageClear()){
+            event.stopImmediatePropagation();
+            ($('#redFlagChecks input:checked') || $('#noRedFlags')).focus();
+          }
+        },true);
         $$('.mode-option').forEach((btn) => {
           btn.onclick = () => setSelectedMode(btn.dataset.selectMode);
         });
