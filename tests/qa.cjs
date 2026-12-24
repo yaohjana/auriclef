@@ -24,10 +24,54 @@ await page.locator('#acceptFirstVisitBtn').click();
 const view=id=>page.locator('#view-'+id);
 const prep=async()=>{await page.locator('#noRedFlags').check();for(const c of await page.locator('.prep-step-check').all())await c.check();await page.locator('#disclaimerAgreeCheck').check();};
 await page.locator('[data-start-mode="quick"]').first().click();
-await page.locator('#redFlagChecks input').first().check();for(const c of await page.locator('.prep-step-check').all())await c.check();await page.locator('#disclaimerAgreeCheck').check();
-assert(await page.locator('#beginTestBtn').isDisabled());assert(await page.locator('#verifyLeftBtn').isDisabled());
-assert(await page.locator('#urgentMedicalAdvice').isVisible());console.log('PASS red-flag gating');
-await page.locator('#redFlagChecks input').first().uncheck();await prep();assert(await page.locator('#channelVerifiedCheck').isDisabled());assert(await page.locator('#beginTestBtn').isDisabled());
+const checkLock=async(p,flagged)=>{
+  assert(await p.locator('#prepLockOverlay').isVisible());
+  assert(await p.locator('#prepLockedControls').evaluate(el=>el.disabled&&el.hasAttribute('inert')));
+  assert(await p.locator('#prepLockedControls').evaluate(el=>[...el.querySelectorAll('button,input,select,textarea')].every(c=>c.matches(':disabled'))));
+  assert(await p.locator('#prepLockRegion').evaluate(el=>{const a=el.querySelector('fieldset').getBoundingClientRect(),b=el.querySelector('.prep-lock-overlay').getBoundingClientRect();return b.top<=a.top+1&&b.bottom>=a.bottom-1&&b.left<=a.left+1&&b.right>=a.right-1;}));
+  assert.equal(await p.locator('#urgentMedicalAdvice').isVisible(),flagged);
+  assert.equal(await p.locator('#noRedFlags').isDisabled(),flagged);
+  assert(await p.locator('#globalStopBtn').isEnabled());
+  assert(await p.locator('#view-prep [data-nav="home"]').isEnabled());
+};
+await checkLock(page,false);
+for(const flag of await page.locator('#redFlagChecks input').all()){
+  await flag.check();await checkLock(page,true);
+  await flag.uncheck();await checkLock(page,false);
+}
+await page.locator('#noRedFlags').check();
+assert(await page.locator('#prepLockOverlay').isHidden());
+assert(await page.locator('[data-select-mode="low"]').isEnabled());
+await page.locator('#redFlagChecks input').first().check();await checkLock(page,true);
+assert.equal(await page.locator('#noRedFlags').isChecked(),false);
+const mode=page.locator('[data-select-mode="low"]');
+await mode.scrollIntoViewIfNeeded();
+const modeBox=await mode.boundingBox();
+await page.mouse.click(modeBox.x+modeBox.width/2,modeBox.y+modeBox.height/2);
+assert.equal(await mode.evaluate(el=>el.classList.contains('selected')),false);
+const details=page.locator('#prepLockedControls details');
+await details.locator('summary').scrollIntoViewIfNeeded();
+const summaryBox=await details.locator('summary').boundingBox();
+await page.mouse.click(summaryBox.x+summaryBox.width/2,summaryBox.y+summaryBox.height/2);
+assert.equal(await details.evaluate(el=>el.open),false);
+await details.locator('summary').evaluate(el=>el.click());assert.equal(await details.evaluate(el=>el.open),false);
+await page.locator('#redFlagChecks input').last().focus();
+for(let i=0;i<12;i++){
+  await page.keyboard.press('Tab');
+  assert(await page.evaluate(()=>!document.querySelector('#prepLockedControls').contains(document.activeElement)));
+}
+await page.locator('#globalStopBtn').click();
+for(const width of [320,375,390,430,768,1024,1440]){
+  await page.setViewportSize({width,height:900});await checkLock(page,true);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'prep overflow '+width);
+}
+await page.locator('#themeToggleBtn').click();await checkLock(page,true);await page.locator('#themeToggleBtn').click();
+await page.setViewportSize({width:390,height:844});
+console.log('PASS all five red flags, full-area lock, mouse/keyboard, focus, dark mode, 320–1440 viewport');
+await page.locator('#redFlagChecks input').first().uncheck();await checkLock(page,false);
+await prep();assert(await page.locator('#prepLockOverlay').isHidden());
+assert(await page.locator('#prepLockedControls').evaluate(el=>!el.disabled&&!el.hasAttribute('inert')));
+assert(await page.locator('#channelVerifiedCheck').isDisabled());assert(await page.locator('#beginTestBtn').isDisabled());
 await page.locator('#verifyLeftBtn').click();await page.locator('[data-verify-answer="L"]').waitFor();await page.waitForFunction(()=>!document.querySelector('[data-verify-answer="L"]').disabled);await page.locator('[data-verify-answer="L"]').click();
 await page.waitForTimeout(550);await page.locator('#verifyLeftBtn').click();await page.waitForFunction(()=>!document.querySelector('[data-verify-answer="R"]').disabled);await page.locator('[data-verify-answer="R"]').click();assert(await page.locator('#beginTestBtn').isEnabled());console.log('PASS stereo verification and prep');
 await page.locator('#beginTestBtn').click();assert(await view('test').isVisible());
@@ -43,6 +87,22 @@ console.log('PASS result viewport overflow 320–1440');
 await page.locator('#brandHomeBtn').click();
 for(const width of [320,375,390,430,768,1024,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'home overflow '+width);}
 console.log('PASS home viewport overflow 320–1440');
+// A separate touch-enabled context checks the shared studio safety route.
+const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+try{
+  const touch=await mobile.newPage();await touch.goto(url);
+  await touch.locator('#acceptFirstVisitBtn').click();
+  await touch.locator('.mobile-nav-btn[data-nav="studio"]').tap();
+  assert(await touch.locator('#view-prep').isVisible());
+  await touch.locator('#redFlagChecks input').first().check();await checkLock(touch,true);
+  const button=touch.locator('[data-select-mode="low"]');await button.scrollIntoViewIfNeeded();
+  const box=await button.boundingBox();await touch.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+  assert.equal(await button.evaluate(el=>el.classList.contains('selected')),false);
+  assert(await touch.locator('#beginTestBtn').isDisabled());
+  await touch.locator('#view-prep [data-nav="home"]').tap();assert(await touch.locator('#view-home').isVisible());
+  console.log('PASS mobile touch, studio safety route and return home');
+}finally{await mobile.close();}
+
 await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await context.setOffline(true);await page.reload();assert(await view('home').isVisible());console.log('PASS service-worker offline reload');
 assert.deepEqual(errors,[]);console.log('PASS no page errors');
 }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});

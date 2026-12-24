@@ -1,6 +1,6 @@
 {
   "name": "auriclef",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "scripts": {"test": "node tests/unit.cjs", "test:browser": "node tests/qa.cjs"},
   "devDependencies": {"playwright": "^1.51.0"}

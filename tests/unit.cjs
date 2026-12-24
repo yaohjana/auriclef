@@ -35,4 +35,5 @@ const engine=new Engine();let ends=0;assert(await engine.playTone({freq:250,leve
 engine.ctx.currentTime=2;nodesMade[0].onended();assert.equal(ends,1);assert.equal(engine.state,'completed');
 now=1000;assert(await engine.playTone({freq:250,level:3,onEnd:()=>ends++}));const callback=nodesMade[4].onended;engine.stop();callback();assert.equal(ends,1);assert.equal(engine.state,'interrupted');
 now=2000;engine.ctx.state='suspended';engine.ctx.resume=async()=>{throw Error('blocked')};assert.equal(await engine.playTone({freq:250,level:3,onEnd:()=>ends++}),false);assert.equal(ends,1);assert.equal(engine.state,'error');console.log('PASS mocked audio lifecycle: resume, channel gains, overlap, stale callback, rejected resume (not acoustic validation)');
+env.isTriageClear=()=>false;const lockedEngine=new Engine();assert.equal(await lockedEngine.playTone({freq:250,level:3,channel:'L'}),false);assert.equal(lockedEngine.ctx,null);console.log('PASS audio engine denies acute/unconfirmed triage before initializing AudioContext');
 })().catch(e=>{console.error(e);process.exitCode=1;});
